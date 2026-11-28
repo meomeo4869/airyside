@@ -3,162 +3,126 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sảnh Chờ - Sky Services</title>
+  <title>Sảnh chờ - Sky Service</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 </head>
 <body class="lobby-layout">
-
-  <!-- HỆ THỐNG BONG BÓNG MINI CHAT ĐA NHIỆM (GÓC PHẢI DƯỚI) -->
   <div id="customerChatheadsList" class="chatheads-container"></div>
 
-  <!-- NAVBAR CAPSULE NỔI -->
-  <nav class="navbar-capsule-container">
+  <nav class="navbar-capsule-container" aria-label="Điều hướng chính">
     <div class="navbar-capsule">
-      <div class="nav-brand">
-        <span class="nav-logo">☁️</span>
-        <strong>Sky Service</strong>
-      </div>
-      
+      <div class="nav-brand"><span class="nav-logo">☁️</span><strong>Sky Service</strong></div>
       <div class="nav-links">
-        <button type="button" class="nav-item active" onclick="chuyenTrang('home', this)">Trang Chủ</button>
-        <button type="button" class="nav-item" onclick="chuyenTrang('pricing', this)">Bảng Giá</button>
-        <button type="button" class="nav-item" onclick="chuyenTrang('rules', this)">Lịch & Luật</button>
-        <button type="button" class="nav-item" onclick="chuyenTrang('feedback', this)">Đánh Giá</button>
+        <button type="button" class="nav-item active" data-nav="home" onclick="chuyenTrang('home', this)">Trang chủ</button>
+        <button type="button" class="nav-item" data-nav="pricing" onclick="chuyenTrang('pricing', this)">Bảng giá</button>
+        <button type="button" class="nav-item" data-nav="rules" onclick="chuyenTrang('rules', this)">Lịch và luật</button>
+        <button type="button" class="nav-item" data-nav="feedback" onclick="chuyenTrang('feedback', this)">Đánh giá</button>
       </div>
-
-      <button type="button" class="btn-nav-order" onclick="chuyenTrang('orders', null)">
-        Đơn Hàng Của Bạn 📦
-      </button>
+      <button type="button" class="btn-nav-order" onclick="chuyenTrang('orders', null)">📦 Đơn của bạn</button>
     </div>
   </nav>
 
-  <div class="lobby-container">
-
-    <!-- ==================== TRANG 1: TRANG CHỦ ==================== -->
+  <main class="lobby-container">
     <section id="tab-home" class="lobby-page active-page">
-      <!-- WIDGET ĐỒNG HỒ ĐẾM NGƯỢC RÚT DẦN (ĐỒNG BỘ CHUẨN THEO NGÀY) -->
-      <div class="lobby-section" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+      <div class="hero">
+        <h1>Dịch vụ đồng hành Sky, giá rõ ràng, đặt đơn trong một phút</h1>
+        <p>Chọn gói, đặt lịch và chat trực tiếp với staff ngay trong sảnh. Theo dõi đơn của bạn ở bất kỳ lúc nào.</p>
+        <div class="cta">
+          <button type="button" class="btn-gold" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">Xem bảng giá và đặt đơn</button>
+          <button type="button" class="btn-secondary" onclick="chuyenTrang('orders', null)">Đơn hàng của bạn</button>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <button type="button" class="svc-link svc-uber" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">⚡<strong>Uber</strong><span class="sub">Nhanh và an toàn</span></button>
+        <button type="button" class="svc-link svc-host" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">🌸<strong>Host</strong><span class="sub">Đồng hành ấm áp</span></button>
+        <button type="button" class="svc-link svc-logacc" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">🔒<strong>Log Acc</strong><span class="sub">Bảo mật tuyệt đối</span></button>
+      </div>
+
+      <div class="lobby-section status-card">
         <div style="max-width: 440px;">
-          <div style="font-size: 24px; margin-bottom: 4px;">⏱️</div>
-          <h3 style="margin: 0 0 6px 0; font-size: 18px;">Thời Gian Làm Việc Hôm Nay</h3>
-          <p id="clockShiftDesc" style="margin: 0 0 10px 0; font-size: 13px; color: var(--text-muted); line-height: 1.5;">Đang đồng bộ ca trực từ Admin...</p>
+          <h3 style="margin: 0 0 6px 0;">🕒 Giờ làm việc hôm nay</h3>
+          <p id="clockShiftDesc" style="margin: 0 0 10px 0; font-size: 14px; color: var(--text-muted);">Đang đồng bộ ca trực từ Admin...</p>
           <div id="clockStatusPill" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; background: #f1f5f9; color: #64748b;">
             <span>●</span> <span id="clockStatusTxt">Resting...</span>
           </div>
         </div>
-
         <div style="position: relative; width: 180px; height: 180px; display: flex; align-items: center; justify-content: center;">
           <canvas id="iosTimerCanvas" width="180" height="180" style="position: absolute; top:0; left:0;"></canvas>
           <div style="text-align: center; pointer-events: none; z-index: 2;">
             <span id="iosDigitalClock" style="font-size: 32px; font-weight: 800; line-height: 1; display: block;">--:--</span>
-            <span id="iosStatusTag" style="font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #94a3b8; text-transform: uppercase; margin-top: 4px; display: block;">RESTING</span>
+            <span id="iosStatusTag" style="font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #94a3b8; margin-top: 4px; display: block;">RESTING</span>
           </div>
         </div>
       </div>
 
-      <!-- Giới thiệu Page -->
       <div class="lobby-section">
-        <h2>✨ Giới Thiệu Về Sky Service</h2>
-        <p id="gioiThieuPageTxt" style="line-height: 1.7; color: var(--text-muted); font-size: 14px; white-space: pre-line;">
-          Chào mừng bạn đến với Sky Service - dịch vụ đồng hành ấm áp tại vương quốc Sky.
-        </p>
+        <h2>Đặt dịch vụ như thế nào?</h2>
+        <ol class="flow">
+          <li><strong>Chọn gói</strong>Xem bảng giá và bấm vào gói bạn muốn.</li>
+          <li><strong>Điền phiếu</strong>Nhập tên, giờ hẹn, chọn cách thanh toán.</li>
+          <li><strong>Staff nhận đơn</strong>Bạn chat trực tiếp với staff trong sảnh.</li>
+          <li><strong>Hoàn tất</strong>Xác nhận xong ca và để lại đánh giá.</li>
+        </ol>
+      </div>
 
-        <h3 style="font-size: 15px; margin: 24px 0 10px 0;">📸 Góc Kỷ Niệm Của Page</h3>
+      <div class="lobby-section">
+        <h2>✨ Giới thiệu Sky Service</h2>
+        <p id="gioiThieuPageTxt" style="line-height: 1.7; color: var(--text-muted); white-space: pre-line;">Chào mừng bạn đến với Sky Service, dịch vụ đồng hành ấm áp tại vương quốc Sky.</p>
+        <h3 style="margin: 24px 0 10px 0;">📸 Góc kỷ niệm</h3>
         <div id="pageGalleryBox" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;">
-          <p style="color: var(--text-muted); font-size: 12px;">Đang tải ảnh kỷ niệm...</p>
+          <p class="empty-note">Đang tải ảnh...</p>
         </div>
       </div>
 
-      <!-- Đội ngũ nhân sự thẻ treo -->
       <div class="lobby-section">
-        <h2>👥 Đội Ngũ Nhân Sự Đồng Hành</h2>
-        <div id="danhSachTheTreoStaff" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px;">
-          <p style="color: var(--text-muted);">Đang tải danh sách nhân sự...</p>
+        <h2>👥 Đội ngũ staff</h2>
+        <div id="danhSachTheTreoStaff" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;">
+          <p class="empty-note">Đang tải danh sách staff...</p>
         </div>
       </div>
     </section>
 
-    <!-- ==================== TRANG 2: BẢNG GIÁ & ĐẶT ĐƠN ==================== -->
     <section id="tab-pricing" class="lobby-page" style="display: none;">
-      <div class="lobby-section">
-        <h2>🌳 Bảng Giá Dịch Vụ Chi Tiết</h2>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Bấm trực tiếp vào từng dòng để mở phiếu đặt dịch vụ:</p>
-        <div id="dynamicBentoBoard" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
-          <p style="text-align: center; color: var(--text-muted);">Đang tải bảng giá dịch vụ...</p>
-        </div>
+      <h2 class="page-title">🏷️ Bảng giá dịch vụ</h2>
+      <p class="page-sub">Bấm vào một gói để mở phiếu đặt dịch vụ.</p>
+      <div id="dynamicBentoBoard" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px;">
+        <p class="empty-note">Đang tải bảng giá...</p>
       </div>
     </section>
 
-    <!-- ==================== TRANG 3: 4 KHUNG LUẬT ==================== -->
     <section id="tab-rules" class="lobby-page" style="display: none;">
       <div class="lobby-section">
-        <h2>📜 Quy Định Chung Khi Đặt Dịch Vụ</h2>
-        <div id="noiDungLuatChung" style="white-space: pre-line; line-height: 1.7; font-size: 14px;">Đang tải quy định chung...</div>
+        <h2>📜 Quy định chung khi đặt dịch vụ</h2>
+        <div id="noiDungLuatChung" style="white-space: pre-line; line-height: 1.7;">Đang tải quy định chung...</div>
       </div>
-
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-        <div class="lobby-section" style="border-top: 4px solid #38bdf8 !important;">
-          <h4 style="color: #0284c7; margin-top: 0;">⚡ Luật Mảng UBER</h4>
-          <div id="noiDungLuatUber" style="font-size: 13px; color: var(--text-muted); line-height: 1.6; white-space: pre-line;">Đang tải luật Uber...</div>
-        </div>
-        <div class="lobby-section" style="border-top: 4px solid #fbbf24 !important;">
-          <h4 style="color: #d97706; margin-top: 0;">🌸 Luật Mảng HOST</h4>
-          <div id="noiDungLuatHost" style="font-size: 13px; color: var(--text-muted); line-height: 1.6; white-space: pre-line;">Đang tải luật Host...</div>
-        </div>
-        <div class="lobby-section" style="border-top: 4px solid #34d399 !important;">
-          <h4 style="color: #059669; margin-top: 0;">🔒 Luật Mảng LOG ACC</h4>
-          <div id="noiDungLuatLogAcc" style="font-size: 13px; color: var(--text-muted); line-height: 1.6; white-space: pre-line;">Đang tải luật Log Acc...</div>
-        </div>
+        <div class="lobby-section rule-card svc-uber"><h4>⚡ Luật mảng Uber</h4><div id="noiDungLuatUber" style="font-size:14px;color:var(--muted);line-height:1.65;white-space:pre-line">Đang tải...</div></div>
+        <div class="lobby-section rule-card svc-host"><h4>🌸 Luật mảng Host</h4><div id="noiDungLuatHost" style="font-size:14px;color:var(--muted);line-height:1.65;white-space:pre-line">Đang tải...</div></div>
+        <div class="lobby-section rule-card svc-logacc"><h4>🔒 Luật mảng Log Acc</h4><div id="noiDungLuatLogAcc" style="font-size:14px;color:var(--muted);line-height:1.65;white-space:pre-line">Đang tải...</div></div>
       </div>
     </section>
 
-    <!-- ==================== TRANG 4: ĐƠN HÀNG CỦA BẠN (3 CỘT) ==================== -->
     <section id="tab-orders" class="lobby-page" style="display: none;">
-      <div class="lobby-section">
-        <h2>📦 Đơn Hàng Của Bạn</h2>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Theo dõi tiến trình, trò chuyện với Staff và thanh lý đơn:</p>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px;">
-          <!-- Cột 1: Chờ Staff Nhận -->
-          <div class="order-col-box" style="border-top: 4px solid #f59e0b !important; padding: 20px 16px;">
-            <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;">
-              <span>⏳ Chờ Staff Nhận</span> <span id="badgePendingCount" style="background:#fef3c7; color:#b45309; padding:2px 8px; border-radius:9999px; font-size:11px;">0</span>
-            </div>
-            <div id="listOrdersPending"><p style="font-size: 12px; color: #94a3b8; text-align: center;">Không có đơn chờ.</p></div>
-          </div>
-
-          <!-- Cột 2: Đang Trao Đổi / Đã Có Staff -->
-          <div class="order-col-box" style="border-top: 4px solid #0284c7 !important; padding: 20px 16px;">
-            <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;">
-              <span>💬 Đang Trao Đổi</span> <span id="badgeRunningCount" style="background:#e0f2fe; color:#0369a1; padding:2px 8px; border-radius:9999px; font-size:11px;">0</span>
-            </div>
-            <div id="listOrdersRunning"><p style="font-size: 12px; color: #94a3b8; text-align: center;">Không có đơn đang chạy.</p></div>
-          </div>
-
-          <!-- Cột 3: Đã Hoàn Thành -->
-          <div class="order-col-box" style="border-top: 4px solid #10b981 !important; padding: 20px 16px;">
-            <div style="display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0;">
-              <span>✔️ Đã Hoàn Thành</span> <span id="badgeDoneCount" style="background:#dcfce7; color:#15803d; padding:2px 8px; border-radius:9999px; font-size:11px;">0</span>
-            </div>
-            <div id="listOrdersDone"><p style="font-size: 12px; color: #94a3b8; text-align: center;">Chưa có đơn hoàn thành.</p></div>
-          </div>
-        </div>
+      <h2 class="page-title">📦 Đơn hàng của bạn</h2>
+      <p class="page-sub">Theo dõi tiến trình, chat với staff và quản lý đơn.</p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+        <div class="order-col wait"><div class="col-head"><span>⏳ Chờ staff nhận</span><span id="badgePendingCount" class="count">0</span></div><div id="listOrdersPending"><p class="empty-note">Không có đơn chờ.</p></div></div>
+        <div class="order-col run"><div class="col-head"><span>💬 Đang trao đổi</span><span id="badgeRunningCount" class="count">0</span></div><div id="listOrdersRunning"><p class="empty-note">Chưa có đơn đang chạy. Chọn gói trong bảng giá để bắt đầu.</p></div></div>
+        <div class="order-col done"><div class="col-head"><span>✔️ Đã hoàn thành</span><span id="badgeDoneCount" class="count">0</span></div><div id="listOrdersDone"><p class="empty-note">Chưa có đơn hoàn thành.</p></div></div>
       </div>
     </section>
 
-    <!-- ==================== TRANG 5: FEEDBACK ==================== -->
     <section id="tab-feedback" class="lobby-page" style="display: none;">
-      <div class="lobby-section">
-        <h2>⭐ Feedback Từ Khách Hàng</h2>
-        <div id="feedbackWall" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 14px;">
-          <p style="color: var(--text-muted);">Đang tải feedback...</p>
-        </div>
+      <h2 class="page-title">⭐ Khách hàng nói gì</h2>
+      <p class="page-sub">Đánh giá thật từ những đơn đã hoàn tất.</p>
+      <div id="feedbackWall" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;">
+        <p class="empty-note">Đang tải đánh giá...</p>
       </div>
     </section>
-
-  </div>
+  </main>
 
   <!-- POPUP ĐẶT ĐƠN: CÓ KHUNG CUỘN CHỌN VOUCHER TÙY Ý (FIT VIEWPORT) -->
   <div id="modalDatDonTrucTiep" class="modal-overlay">
@@ -221,7 +185,7 @@
       </div>
 
       <button type="button" id="popBtnXacNhan" onclick="xacNhanLuuDonTrucTiep()" style="width: 100%; padding: 10px; font-size: 14px;">
-        Xác Nhận Đặt Đơn ✨
+        Xác nhận đặt đơn
       </button>
     </div>
   </div>
@@ -322,7 +286,7 @@
         <input type="file" id="fileFeedbackAnh" accept="image/*" style="font-size: 11px; margin-bottom: 0 !important;">
       </div>
 
-      <button type="button" onclick="guiFeedback()" style="width: 100%;">Gửi Đánh Giá ✨</button>
+      <button type="button" onclick="guiFeedback()" style="width: 100%;">Gửi đánh giá</button>
     </div>
   </div>
 
@@ -400,8 +364,8 @@
           groupKeys.forEach(function(gName) {
             var itemsHTML = "";
             groups[gName].forEach(function(it) {
-              var giaTienHTML = it.gia ? `<strong style="color:#ea580c; background:#fff7ed; padding:3px 8px; border-radius:9999px;">${it.gia}</strong>` : "";
-              var giaTimHTML = it.giaTim ? `<strong style="color:#e11d48; background:#ffe4e6; padding:3px 8px; border-radius:9999px;">💖 ${it.giaTim}</strong>` : "";
+              var giaTienHTML = it.gia ? `<strong class="chip-price">${it.gia}</strong>` : "";
+              var giaTimHTML = it.giaTim ? `<strong class="chip-tim">💖 ${it.giaTim}</strong>` : "";
 
               itemsHTML += `
                 <div class="bento-item-row" onclick='moPopupDatDon("${it.mang}", "${it.goi}", "${it.gia}", "${it.giaTim}")' title="Bấm đặt gói này">
@@ -411,8 +375,8 @@
               `;
             });
             groupsHTML += `
-              <div style="background:rgba(248,250,252,0.8); border:1px solid #e2e8f0; border-radius:14px; padding:10px; margin-bottom:10px;">
-                <div style="font-size:12px; font-weight:700; margin-bottom:6px;">• ${gName}</div>
+              <div class="pkg-group">
+                <div class="pkg-title">${gName}</div>
                 ${itemsHTML}
               </div>
             `;
@@ -420,9 +384,9 @@
         }
 
         board.innerHTML += `
-          <div class="lobby-section" style="padding: 20px;">
-            <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; border-bottom:1px solid #e2e8f0; padding-bottom:10px;">
-              <span style="font-size:22px;">${cfg.icon}</span>
+          <div class="lobby-section svc-card svc-${cfg.key}">
+            <div class="svc-head">
+              <span class="svc-ic">${cfg.icon}</span>
               <div><h3 style="margin:0; font-size:16px;">${cfg.label}</h3><p style="margin:2px 0 0 0; font-size:11.5px; color:#64748b;">${cfg.sub}</p></div>
             </div>
             <div>${groupsHTML}</div>
@@ -1153,8 +1117,8 @@
         var tb = countF > 0 ? (tongS / countF).toFixed(1) : "5.0";
 
         box.innerHTML += `
-          <div class="lobby-section" style="padding:20px; text-align:center;">
-            <div style="font-size:32px; margin-bottom:8px;">${st.icon || "🌸"}</div>
+          <div class="lobby-section staff-card">
+            <div class="staff-av">${st.icon || "🌸"}</div>
             <strong style="font-size:16px;">${st.ten}</strong>
             <p style="font-size:12px; color:var(--accent-sky); font-weight:700; margin:4px 0 8px 0;">${(st.kyNang || []).join(" • ").toUpperCase()}</p>
             <div style="display:flex; justify-content:center; gap:12px; font-size:12px; color:var(--text-muted);">
@@ -1176,7 +1140,7 @@
           : "";
 
         box.innerHTML += `
-          <div class="lobby-section" style="padding:14px 16px;">
+          <div class="lobby-section fb-card">
             <div style="color:#f59e0b; font-size:12px;">${"★".repeat(fb.sao || 5)}</div>
             <p style="margin:6px 0; font-size:13px;">"${fb.nhanXet}"</p>
             ${anhHTML}

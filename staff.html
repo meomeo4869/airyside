@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bàn Làm Việc Staff - Sky Services</title>
+  <title>Bàn làm việc - Sky Service</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
@@ -14,12 +14,12 @@
   <div id="staffChatheadsList" class="chatheads-container"></div>
 
   <!-- NÚT MỞ SIDEBAR THÔNG BÁO TỪ ADMIN -->
-  <div class="toggle-btn" onclick="moThongBao()">◀</div>
+  <div class="toggle-btn" onclick="moThongBao()" role="button" tabindex="0" aria-label="Thông báo từ Admin" title="Thông báo từ Admin">🔔</div>
 
   <!-- SIDEBAR THÔNG BÁO TRƯỢT CẠNH PHẢI -->
   <div id="sidePanel" class="side-panel">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-      <h3 style="margin: 0; font-size: 15px;">Thông Báo Từ Admin 🔔</h3>
+      <h3 style="margin: 0; font-size: 15px;">🔔 Thông báo từ Admin</h3>
       <button type="button" onclick="moThongBao()" style="background:#f1f5f9; border:none; border-radius:50%; width:26px; height:26px; cursor:pointer;">✕</button>
     </div>
     <div id="danhSachThongBaoAdmin">
@@ -29,62 +29,59 @@
     </div>
   </div>
 
-  <div class="lobby-container">
-    
-    <!-- 1. BẢNG ĐĂNG KÝ CA LÀM VIỆC DẠNG EXCEL KÍNH MỜ -->
-    <div class="schedule-table-wrap" style="margin-bottom: 24px;">
-      <h2 style="font-size: 18px; margin: 0 0 12px 0; text-align: center;">🕒 Lịch Đăng Ký Ca Làm Việc</h2>
-      <p style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: -6px; margin-bottom: 16px;">
-        Bấm vào ô ca của bạn để chọn: <strong>Trống ➔ Rảnh (Trắng sáng) ➔ Bận</strong>
-      </p>
+  <main class="lobby-container">
+    <header class="staff-head">
+      <h1>Bàn làm việc</h1>
+      <p id="staffHello">Chào mừng bạn đến với ca trực.</p>
+    </header>
+    <nav class="admin-tabs" id="staffTabs" aria-label="Khu vực làm việc">
+      <button type="button" class="nav-item active" data-t="orders" onclick="showStaffTab('orders')">Đơn hàng</button>
+      <button type="button" class="nav-item" data-t="shift" onclick="showStaffTab('shift')">Lịch ca</button>
+      <button type="button" class="nav-item" data-t="work" onclick="showStaffTab('work')">Chấm công</button>
+      <button type="button" class="nav-item" data-t="fb" onclick="showStaffTab('fb')">Đánh giá</button>
+    </nav>
 
-      <table class="schedule-table" id="bangLich">
-        <thead>
-          <tr>
-            <th>Staff / Ca</th>
-            <th>18:00 - 20:00</th>
-            <th>20:00 - 22:00</th>
-            <th>22:00 - 24:00</th>
-          </tr>
-        </thead>
-        <tbody id="tbodyLichStaff"><tr><td colspan="4" style="text-align:center;">Đang tải nhân sự...</td></tr></tbody>
-      </table>
-    </div>
-
-    <!-- 2. ĐƠN HÀNG MỚI NHẤT (BẤM VÀO THẺ ĐỂ XEM CHI TIẾT) -->
-    <div class="lobby-section">
-      <h2 style="margin-top:0;">📦 Đơn Hàng Mới Nhất</h2>
+    <section id="st-orders" class="lobby-section staff-tab">
+      <h2 style="margin-top:0">📦 Đơn hàng mới nhất</h2>
+      <p class="page-sub">Bấm vào thẻ để xem chi tiết, hoặc nhận đơn ngay. Chỉ hiện đơn thuộc mảng bạn phụ trách.</p>
       <div id="danhSachDonHang" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;"></div>
-    </div>
+    </section>
 
-    <!-- 3. LỊCH THÁNG CHẤM CÔNG THỰC TẾ -->
-    <div class="lobby-section" style="max-width: 520px; margin: 0 auto 24px auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <h3 id="calCurrentMonthTitle" style="margin:0; font-size:16px; font-weight:700;">Lịch Chấm Công Tháng</h3>
-        <span style="font-size: 12px; font-weight: 700; color: #0284c7;" id="calStaffBadge">🌸 Staff</span>
+    <section id="st-shift" class="schedule-table-wrap staff-tab" style="display:none; padding: 22px;">
+      <h2 style="margin-top:0">🕒 Lịch đăng ký ca làm việc</h2>
+      <p class="page-sub">Bấm vào ô ca của bạn để đổi trạng thái: Trống, Rảnh, Bận.</p>
+      <div class="table-responsive">
+        <table class="schedule-table" id="bangLich">
+          <thead><tr><th>Staff / Ca</th><th>18:00 - 20:00</th><th>20:00 - 22:00</th><th>22:00 - 24:00</th></tr></thead>
+          <tbody id="tbodyLichStaff"><tr><td colspan="4" style="text-align:center;">Đang tải nhân sự...</td></tr></tbody>
+        </table>
       </div>
+    </section>
 
+    <section id="st-work" class="lobby-section staff-tab" style="display:none; max-width: 520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3 id="calCurrentMonthTitle" style="margin:0;">Lịch chấm công tháng</h3>
+        <span style="font-size: 13px; font-weight: 700; color: var(--primary);" id="calStaffBadge">🌸 Staff</span>
+      </div>
       <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px;">
         <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
       </div>
       <div id="realtimeDaysGrid" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;"></div>
-    </div>
+    </section>
 
-    <!-- 4. FEEDBACK -->
-    <div class="lobby-section">
-      <h2 style="margin-top:0;">⭐ Feedback Từ Khách Hàng</h2>
-      <div id="staffFeedbackGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 10px;">
-        <p style="color: var(--text-muted);">Đang tải feedback...</p>
+    <section id="st-fb" class="lobby-section staff-tab" style="display:none;">
+      <h2 style="margin-top:0">⭐ Đánh giá từ khách hàng</h2>
+      <div id="staffFeedbackGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px;">
+        <p class="empty-note">Đang tải đánh giá...</p>
       </div>
-    </div>
-
-  </div>
+    </section>
+  </main>
 
   <!-- POPUP XEM FULL CHI TIẾT ĐƠN HÀNG -->
   <div id="modalChiTietDonStaff" class="modal-overlay">
     <div class="modal-content-compact" style="width: 420px; text-align: left;">
       <button type="button" class="btn-dong-modal" onclick="dongModalChiTiet()">✕</button>
-      <h3 style="margin-top:0; color:#0284c7; font-size:17px; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">Chi Tiết Đơn Hàng 📑</h3>
+      <h3 style="margin-top:0; color:#0284c7; font-size:17px; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">Chi tiết đơn hàng</h3>
       
       <div style="font-size: 13px; line-height: 1.8; margin-bottom: 14px;">
         <div>👤 Khách hàng: <strong id="dtKhachHang">-</strong></div>
@@ -94,7 +91,7 @@
         <div>📝 Yêu cầu: <span id="dtYeuCau" style="background:#f8fafc; padding:2px 6px; border-radius:4px; display:inline-block;">-</span></div>
       </div>
 
-      <button type="button" id="btnNhanDonTrongPopup" style="width: 100%;">Nhận Đơn Này ✨</button>
+      <button type="button" id="btnNhanDonTrongPopup" style="width: 100%;">Nhận đơn này</button>
     </div>
   </div>
 
@@ -122,7 +119,7 @@
         <span id="txtTrangThaiTimHomNay" style="font-size:11px; font-weight:bold;"></span>
       </div>
       <button type="button" id="btnNhanTimHomNay" onclick="staffXacNhanNhanTim()" style="background:#ea580c; color:white; font-size:11px; padding:4px 10px; border-radius:9999px; width:100%;">
-        Xác Nhận Nhận Tim Hôm Nay ✨
+        Xác nhận đã nhận Tim hôm nay
       </button>
     </div>
 
@@ -261,7 +258,7 @@
         grid.innerHTML += `<div style="height:44px; opacity:0.1;"></div>`;
       }
       for (var d = 1; d <= daysInMonth; d++) {
-        var isToday = (d === todayDate) ? "border: 1.5px solid #0284c7; background: #f0f9ff;" : "border: 1px solid #e2e8f0; background: rgba(255,255,255,0.8);";
+        var isToday = (d === todayDate) ? "border: 1.5px solid #2f4fc4; background: #eef1ff;" : "border: 1px solid #e2e8f0; background: rgba(255,255,255,0.8);";
         grid.innerHTML += `
           <div id="cal-day-${d}" style="height:44px; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; font-weight:600; ${isToday}">
             <span>${d}</span>
@@ -294,7 +291,7 @@
       box.innerHTML = "";
       danhSachDonCuaToi = {};
 
-      if (!list) { box.innerHTML = "<p style='color:var(--text-muted);'>Chưa có đơn nào.</p>"; capNhatBongBongStaff(); return; }
+      if (!list) { box.innerHTML = ""; capNhatBongBongStaff(); return; }
 
       Object.keys(list).reverse().forEach(function(k) {
         var dh = list[k];
@@ -313,15 +310,15 @@
         if (!mySkills.includes(dh.mangDichVu)) return;
 
         var btnHTML = dh.daNhan 
-          ? `<button disabled style="background:#cbd5e1; color:#475569; width:100%; border:none; padding:8px; border-radius:9999px;">ĐÃ NHẬN (${dh.staffNhan})</button>`
-          : `<button onclick="event.stopPropagation(); chotDon('${k}')" style="background:#0f172a; color:white; width:100%; border:none; padding:8px; border-radius:9999px; cursor:pointer;">Nhận Đơn Ngay</button>`;
+          ? `<button disabled class="btn-secondary btn-block">ĐÃ NHẬN (${dh.staffNhan})</button>`
+          : `<button onclick="event.stopPropagation(); chotDon('${k}')" class="btn-gold btn-block">Nhận Đơn Ngay</button>`;
 
         box.innerHTML += `
-          <div class="lobby-section" style="padding:16px; cursor:pointer;" onclick='moModalChiTiet("${k}", ${JSON.stringify(dh)})'>
-            <h4 style="margin:0 0 6px 0; color:#0284c7;">${(dh.mangDichVu||"").toUpperCase()} - ${dh.cuThe}</h4>
-            <p style="margin:2px 0; font-size:13px;">Khách: <strong>${dh.tenKhach}</strong></p>
-            <p style="margin:2px 0; font-size:12px; color:#ea580c;">Hẹn: ${dh.thoiGianHen}</p>
-            <p style="margin:2px 0; font-size:12px; color:#10b981;">Thanh toán: ${dh.thanhToan === "Tim_Sky" ? "💖 Tim Sky" : "💵 Tiền mặt"} (${dh.giaNiemYet})</p>
+          <div class="lobby-section job-card svc-${dh.mangDichVu}" onclick='moModalChiTiet("${k}", ${JSON.stringify(dh)})'>
+            <h4 class="job-title">${(dh.mangDichVu||"").toUpperCase()} - ${dh.cuThe}</h4>
+            <p class="job-line">Khách: <strong>${dh.tenKhach}</strong></p>
+            <p class="job-line">📅 Hẹn: ${dh.thoiGianHen}</p>
+            <p class="job-line">Thanh toán: ${dh.thanhToan === "Tim_Sky" ? "💖 Tim Sky" : "💵 Tiền mặt"} (${dh.giaNiemYet})</p>
             <div style="margin-top:10px;">${btnHTML}</div>
           </div>
         `;
@@ -344,7 +341,7 @@
       } else {
         btnNhan.disabled = false;
         btnNhan.style.background = "var(--sky-gradient)";
-        btnNhan.innerText = "Nhận Đơn Này ✨";
+        btnNhan.innerText = "Nhận đơn này";
         btnNhan.onclick = function() {
           dongModalChiTiet();
           chotDon(k);
@@ -644,7 +641,7 @@
           : "";
 
         box.innerHTML += `
-          <div class="lobby-section" style="padding:12px 14px;">
+          <div class="lobby-section fb-card">
             <div style="color:#f59e0b; font-size:12px;">${"★".repeat(fb.sao || 5)}</div>
             <p style="margin:4px 0; font-size:13px;">"${fb.nhanXet}"</p>
             ${anhHTML}
@@ -653,6 +650,19 @@
         `;
       });
     });
+  </script>
+
+  <script>
+    function showStaffTab(t) {
+      ['orders', 'shift', 'work', 'fb'].forEach(function (k) { document.getElementById('st-' + k).style.display = (k === t) ? '' : 'none'; });
+      document.querySelectorAll('#staffTabs .nav-item').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-t') === t); });
+    }
+    (function () {
+      var n = localStorage.getItem('myStaffName') || 'Staff', ic = localStorage.getItem('myIcon') || '🌸', sk = [];
+      try { sk = JSON.parse(localStorage.getItem('myStaffSkills')) || []; } catch (e) {}
+      var L = { uber: 'Uber', host: 'Host', logacc: 'Log Acc' };
+      document.getElementById('staffHello').textContent = 'Xin chào ' + ic + ' ' + n + (sk.length ? '. Bạn đang phụ trách: ' + sk.map(function (k) { return L[k] || k; }).join(', ') + '.' : '.');
+    })();
   </script>
   <script src="icons.js"></script>
   <script src="teamchat.js" data-role="staff"></script>
