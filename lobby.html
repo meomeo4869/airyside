@@ -35,12 +35,6 @@
         </div>
       </div>
 
-      <div class="home-grid">
-        <button type="button" class="svc-link svc-uber" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">⚡<strong>Uber</strong><span class="sub">Nhanh và an toàn</span></button>
-        <button type="button" class="svc-link svc-host" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">🌸<strong>Host</strong><span class="sub">Đồng hành ấm áp</span></button>
-        <button type="button" class="svc-link svc-logacc" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">🔒<strong>Log Acc</strong><span class="sub">Bảo mật tuyệt đối</span></button>
-      </div>
-
       <div class="lobby-section status-card">
         <div style="max-width: 440px;">
           <h3 style="margin: 0 0 6px 0;">🕒 Giờ làm việc hôm nay</h3>
@@ -232,11 +226,12 @@
       <div id="tinNhanKhach" style="display: flex; flex-direction: column; gap: 8px;"></div>
     </div>
 
+    <div class="chat-actionbar"><button type="button" id="btnXacNhanHoanThanhKhach" onclick="xacNhanXongKhach()">Hoàn thành dịch vụ</button></div>
     <div class="chat-footer">
       <input type="text" id="nhapTinKhach" placeholder="Nhập tin nhắn..." disabled onkeypress="if(event.key==='Enter') guiTinKhach()">
       <button type="button" id="btnGuiTinKhach" disabled onclick="guiTinKhach()" style="padding:8px 12px !important;">➤</button>
       <!-- NÚT HOÀN THÀNH DẠNG CON NHỘNG XANH ✔ Xong (SẼ TỰ BIẾN MẤT KHI ĐÃ BẤM) -->
-      <button type="button" id="btnXacNhanHoanThanhKhach" onclick="xacNhanXongKhach()" style="background:#0284c7; color:white; white-space:nowrap; padding:8px 12px !important;" title="Bấm hoàn thành ca">✔ Xong</button>
+      
     </div>
   </div>
 
@@ -313,6 +308,7 @@
     var currentDonHangData = null;
     var danhSachDonDangChayKhach = {};
     var selectedStar = 5;
+    var _fbShown = {};
 
     var danhSachVoucherOptions = [];
 
@@ -617,7 +613,7 @@
 
           // PHÂN NHÁNH 3 CỘT:
           if (don.trangThai === "hoan_thanh") {
-            if (don.thanhToan !== "Tim_Sky" || don.daHoanTatTim) {
+            if ((don.thanhToan !== "Tim_Sky" && don.daDanhGia) || (don.thanhToan === "Tim_Sky" && don.daHoanTatTim)) {
               delete danhSachDonDangChayKhach[orderId];
             } else {
               danhSachDonDangChayKhach[orderId] = don;
@@ -729,9 +725,13 @@
       var orderCallback = function(snap) {
         if (activeChatOrderId !== orderId) return;
         var don = snap.val();
-        
+        // CẢ HAI BÊN ĐÃ XÁC NHẬN HOÀN THÀNH -> HIỆN POPUP ĐÁNH GIÁ (VÀ HỎI SỐ TIM/NGÀY NẾU LÀ ĐƠN TIM)
+        if (don && don.khachHoanThanh && don.staffHoanThanh && !don.daDanhGia && !_fbShown[orderId]) {
+          _fbShown[orderId] = true; currentTenKhach = don.tenKhach; currentStaffCuaDon = don.staffNhan; currentDonHangData = don;
+          moModalFeedbackKhach(don);
+        }
         // ĐƠN TIỀN HOÀN THÀNH -> TỰ ĐỘNG ĐÓNG CHAT
-        if (!don || (don.trangThai === "hoan_thanh" && don.thanhToan !== "Tim_Sky")) { 
+        if (!don || (don.trangThai === "hoan_thanh" && don.thanhToan !== "Tim_Sky" && don.daDanhGia)) { 
           dongChatKhach(); 
           return; 
         }
@@ -751,11 +751,16 @@
         var boxTienDo = document.getElementById("boxTienDoTimKhach");
         var btnXong = document.getElementById("btnXacNhanHoanThanhKhach");
 
-        // NẾU CẢ 2 BÊN ĐÃ XÁC NHẬN XONG CA -> ẨN LUÔN NÚT ✔ ĐỂ KHÔNG BỊ BẤM LẠI
-        if (don.khachHoanThanh && don.staffHoanThanh) {
-          btnXong.style.display = "none";
-        } else {
-          btnXong.style.display = "inline-flex";
+        var daThanhToan = !(don.thanhToan === "Tien_VND" && !don.daThanhToanFull);
+        document.getElementById("nhapTinKhach").disabled = !daThanhToan;
+        document.getElementById("btnGuiTinKhach").disabled = !daThanhToan;
+        if (don.khachHoanThanh && don.staffHoanThanh) { btnXong.style.display = "none"; }
+        else {
+          btnXong.style.display = "inline-flex"; btnXong.classList.remove("btn-gold");
+          if (!daThanhToan) { btnXong.disabled = true; btnXong.innerText = "Hoàn thành (chờ thanh toán)"; }
+          else if (don.khachHoanThanh) { btnXong.disabled = true; btnXong.innerText = "Đã gửi, chờ staff xác nhận"; }
+          else if (don.staffHoanThanh) { btnXong.disabled = false; btnXong.classList.add("btn-gold"); btnXong.innerText = "Staff báo xong: bấm để xác nhận"; }
+          else { btnXong.disabled = false; btnXong.innerText = "Hoàn thành dịch vụ"; }
         }
 
         if (don.thanhToan === "Tim_Sky") {
@@ -791,43 +796,28 @@
     }
 
     function langNghePhongChat(idDon) {
+      if (chatRoomListener) db.ref('phongChat/' + chatRoomListener.orderId).off('value', chatRoomListener.callback);
       var chatCallback = function(snap) {
         if (activeChatOrderId !== idDon) return;
-        var data = snap.val();
-        var boxKB = document.getElementById("manHinhKetBanKhach");
-        var tinNhanBox = document.getElementById("tinNhanKhach");
-        var boxTT = document.getElementById("manHinhThanhToanKhach");
-        var ghimTxt = document.getElementById("txtGhimMaKBKhach");
-        var btnCopy = document.getElementById("btnCopyMaKhach");
-
-        if (boxTT.style.display === "block") return;
-
-        if (data && data.maKetBan) {
-          ghimTxt.innerText = `📌 Mã Sky: ${data.maKetBan}`;
-          btnCopy.style.display = "block";
-          btnCopy.setAttribute("data-code", data.maKetBan);
-
-          boxKB.style.display = "none";
-          tinNhanBox.style.display = "flex";
-          document.getElementById("nhapTinKhach").disabled = false;
-          document.getElementById("btnGuiTinKhach").disabled = false;
-
-          tinNhanBox.innerHTML = "";
-          if (data.tinNhan) {
-            Object.values(data.tinNhan).forEach(function(m) {
-              var loai = m.nguoiGui === "Khách" ? "msg right" : (m.nguoiGui === "Hệ thống" ? "msg system" : "msg left");
-              tinNhanBox.innerHTML += `<div class="${loai}"><strong>${m.nguoiGui}:</strong> ${m.noiDung}</div>`;
-            });
-            tinNhanBox.scrollTop = tinNhanBox.scrollHeight;
-          }
+        var data = snap.val() || {}, d = currentDonHangData || {};
+        var cho = d.thanhToan === "Tien_VND" && !d.daThanhToanFull;
+        var boxKB = document.getElementById("manHinhKetBanKhach"), tn = document.getElementById("tinNhanKhach");
+        var ghim = document.getElementById("txtGhimMaKBKhach"), btnCopy = document.getElementById("btnCopyMaKhach");
+        if (cho) { boxKB.style.display = "none"; tn.style.display = "none"; return; }
+        if (data.maKetBan) {
+          ghim.innerText = "📌 Mã Sky: " + data.maKetBan; btnCopy.style.display = "inline-flex"; btnCopy.setAttribute("data-code", data.maKetBan); boxKB.style.display = "none";
         } else {
-          ghimTxt.innerText = `📌 Chưa có mã kết bạn Sky`;
-          btnCopy.style.display = "none";
-          boxKB.style.display = "block";
-          tinNhanBox.style.display = "none";
+          ghim.innerText = "📌 Chưa có mã kết bạn Sky"; btnCopy.style.display = "none"; boxKB.style.display = "block";
         }
+        tn.style.display = "flex"; tn.innerHTML = "";
+        Object.values(data.tinNhan || {}).forEach(function(m) {
+          var el = document.createElement("div");
+          el.className = m.nguoiGui === "Khách" ? "msg right" : (m.nguoiGui === "Hệ thống" ? "msg system" : "msg left");
+          var s = document.createElement("strong"); s.textContent = m.nguoiGui + ": ";
+          el.appendChild(s); el.appendChild(document.createTextNode(m.noiDung)); tn.appendChild(el);
+        });
+        var cb = document.getElementById("chatBodyKhach"); cb.scrollTop = cb.scrollHeight;
       };
-
       chatRoomListener = { orderId: idDon, callback: chatCallback };
       db.ref('phongChat/' + idDon).on('value', chatCallback);
     }
@@ -863,11 +853,17 @@
 
     // 5. KHÁCH BẤM TRƯỚC -> MỞ POPUP FEEDBACK
     function xacNhanXongKhach() {
-      if (!activeChatOrderId) return;
-      if (confirm("Bạn xác nhận đã đi xong dịch vụ này cùng Staff?")) {
-        db.ref('donHangSky/' + activeChatOrderId).update({ khachHoanThanh: true });
-        db.ref('phongChat/' + activeChatOrderId + '/tinNhan').push({ nguoiGui: "Hệ thống", noiDung: "Khách đã bấm xác nhận hoàn tất ca!" });
-        moModalFeedbackKhach(currentDonHangData);
+      if (!activeChatOrderId || !currentDonHangData) return;
+      var d = currentDonHangData, id = activeChatOrderId;
+      var msg = function(t) { db.ref('phongChat/' + id + '/tinNhan').push({ nguoiGui: "Hệ thống", noiDung: t }); };
+      if (d.staffHoanThanh) {
+        if (!confirm("Staff báo đã hoàn thành dịch vụ. Bạn xác nhận đã nhận đủ dịch vụ?")) return;
+        var up = { khachHoanThanh: true, thoiGianHoanThanh: Date.now() };
+        if (d.thanhToan !== "Tim_Sky") up.trangThai = "hoan_thanh";
+        db.ref('donHangSky/' + id).update(up); msg("Khách đã xác nhận hoàn thành dịch vụ.");
+      } else {
+        if (!confirm("Gửi yêu cầu hoàn thành cho staff? Đơn chỉ kết thúc khi cả hai bên cùng xác nhận.")) return;
+        db.ref('donHangSky/' + id).update({ khachHoanThanh: true }); msg("Khách báo đã hoàn thành dịch vụ. Staff vui lòng xác nhận.");
       }
     }
 
@@ -951,11 +947,9 @@
           });
         }
 
-        if (currentDonHangData && currentDonHangData.thanhToan === "Tim_Sky" && !currentDonHangData.daHoanTatTim) {
-          db.ref('donHangSky/' + activeChatOrderId).update({
-            soTimMoiNgay: timMoiNgay
-          });
-        }
+        var up2 = { daDanhGia: true };
+        if (currentDonHangData && currentDonHangData.thanhToan === "Tim_Sky" && !currentDonHangData.daHoanTatTim) up2.soTimMoiNgay = parseInt(timMoiNgay) || 1;
+        db.ref('donHangSky/' + activeChatOrderId).update(up2);
 
         document.getElementById("modalFeedback").style.display = "none";
         alert("Cảm ơn bạn đã gửi đánh giá! Chúc bạn có những phút giây vui vẻ cùng Sky.");

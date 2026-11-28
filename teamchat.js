@@ -5,10 +5,12 @@
   var skills = null;
   try { skills = JSON.parse(localStorage.getItem('myStaffSkills') || 'null'); } catch (e) {}
   skills = skills || ['uber', 'host', 'logacc'];
+  if (!window.firebase) return;
+  function start(skills) {
   var rooms = [];
   if (role === 'admin' || skills.indexOf('host') > -1) rooms.push({ k: 'host', t: 'Host' });
   if (role === 'admin' || skills.indexOf('uber') > -1 || skills.indexOf('logacc') > -1) rooms.push({ k: 'uber_logacc', t: 'Uber & Log Acc' });
-  if (!rooms.length || !window.firebase) return;
+  if (!rooms.length) return;
 
   var db = firebase.database(), cur = rooms[0].k, open = false, data = {};
   var w = document.createElement('div'); w.className = 'tc-wrap';
@@ -44,7 +46,7 @@
     if (!a.length) { var e = document.createElement('p'); e.className = 'tc-empty'; e.textContent = 'Chưa có tin nhắn. Hãy nhắn đầu tiên cho nhóm.'; list.appendChild(e); }
     a.forEach(function (m) {
       var mine = m.nguoiGui === me, d = document.createElement('div'); d.className = 'msg ' + (mine ? 'right' : 'left');
-      if (!mine) { var n = document.createElement('div'); n.className = 'tc-name'; n.textContent = (m.icon || '') + ' ' + m.nguoiGui + (m.vaiTro === 'admin' ? ' · Admin' : ''); d.appendChild(n); }
+      if (!mine) { var n = document.createElement('div'); n.className = 'tc-name'; n.textContent = (m.icon || '') + ' ' + m.nguoiGui + (m.vaiTro === 'admin' && m.nguoiGui !== 'Admin' ? ' · Admin' : ''); d.appendChild(n); }
       d.appendChild(document.createTextNode(m.noiDung));
       var t = document.createElement('div'); t.className = 'tc-time'; t.textContent = m.thoiGian ? hhmm(m.thoiGian) : ''; d.appendChild(t);
       list.appendChild(d);
@@ -62,4 +64,11 @@
     db.ref('chatNhom/' + cur).push({ nguoiGui: me, icon: role === 'admin' ? '' : (localStorage.getItem('myIcon') || ''), vaiTro: role, noiDung: txt, thoiGian: firebase.database.ServerValue.TIMESTAMP });
   };
   renderTabs();
+  }
+  if (role === 'admin') return start(skills);
+  firebase.database().ref('danhSachStaff').once('value').then(function (s) {
+    var all = s.val() || {}, sk = skills;
+    Object.keys(all).forEach(function (k) { if (all[k].ten === me && Array.isArray(all[k].kyNang)) sk = all[k].kyNang; });
+    start(sk);
+  }, function () { start(skills); });
 })();
