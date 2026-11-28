@@ -1,48 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cổng Đăng Nhập - Dịch Vụ Sky</title>
+  <title>Dịch vụ Sky</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 </head>
 <body class="login-layout">
+  <main class="card login-card">
+    <div aria-hidden="true" style="font-size:40px">☁️</div>
+    <h1>Dịch vụ Sky</h1>
+    <p class="lead">Đặt Uber, Host, Log Acc cùng đội ngũ staff. Xem bảng giá, đặt đơn và trò chuyện trực tiếp trong sảnh.</p>
+    <a class="btn btn-gold btn-block" href="lobby.html">Xem dịch vụ và đặt đơn</a>
 
-  <!-- CARD CĂN GIỮA TUYỆT ĐỐI -->
-  <div class="card">
-    <div style="font-size: 38px; margin-bottom: 6px;">☁️</div>
-    <h2 style="margin: 0 0 16px 0;">Cổng Kết Nối Sky</h2>
-    
-    <label for="vaiTro">Bạn muốn đăng nhập vai trò nào?</label>
-    <select id="vaiTro" onchange="chuyenVaiTro()">
-      <option value="khach">Khách Hàng</option>
-      <option value="staff">Nhân Sự (Staff)</option>
-      <option value="admin">Quản Trị Viên (Admin)</option>
-    </select>
-
-    <!-- FORM STAFF -->
-    <div id="formStaff" style="display: none;">
-      <label for="staffSelect">Chọn nhân sự của bạn:</label>
-      <select id="staffSelect">
-        <option value="">-- Đang tải danh sách Staff... --</option>
+    <details class="staff-gate">
+      <summary>Đăng nhập dành cho nhân sự</summary>
+      <label for="vaiTro">Vai trò</label>
+      <select id="vaiTro" onchange="chuyenVaiTro()">
+        <option value="staff">Staff</option>
+        <option value="admin">Quản trị viên</option>
       </select>
-
-      <label for="staffPass">Mật khẩu riêng của bạn:</label>
-      <input type="password" id="staffPass" placeholder="Nhập mật khẩu Staff...">
-    </div>
-
-    <!-- FORM ADMIN -->
-    <div id="formAdmin" style="display: none;">
-      <label for="adminPass">Mật khẩu Admin:</label>
-      <input type="password" id="adminPass" placeholder="Nhập mật khẩu (0000)">
-    </div>
-
-    <button type="button" id="btnDangNhap" onclick="xuLyDangNhap()" style="width: 100%; margin-top: 10px; padding: 13px;">
-      Vào Sảnh Tham Quan ✨
-    </button>
-  </div>
+      <div id="formStaff">
+        <label for="staffSelect">Tên của bạn</label>
+        <select id="staffSelect"><option value="">Đang tải danh sách...</option></select>
+        <label for="staffPass">Mật khẩu</label>
+        <input type="password" id="staffPass" autocomplete="current-password" placeholder="Nhập mật khẩu Staff">
+      </div>
+      <div id="formAdmin" style="display:none">
+        <label for="adminPass">Mật khẩu quản trị</label>
+        <input type="password" id="adminPass" autocomplete="current-password" placeholder="Nhập mật khẩu Admin">
+      </div>
+      <button type="button" id="btnDangNhap" onclick="xuLyDangNhap()">Vào ca làm việc</button>
+    </details>
+  </main>
 
   <script>
     const firebaseConfig = {
@@ -100,7 +92,7 @@
         var staffKey = document.getElementById("staffSelect").value;
         var pass = document.getElementById("staffPass").value.trim();
 
-        if (!staffKey) { alert("Vui lòng chọn nhân sự!"); return; }
+        if (!staffKey) { alert("Vui lòng chọn tên của bạn trong danh sách."); return; }
         var st = danhSachStaffData[staffKey];
         if (st && st.pass === pass) {
           sessionStorage.setItem("sky_staff_logged", "true");
@@ -117,10 +109,19 @@
           sessionStorage.setItem("sky_admin_logged", "true");
           window.location.href = "admin.html";
         } else {
-          alert("Mật khẩu Admin không chính xác! (Mặc định: 0000)");
+          alert("Mật khẩu Admin không chính xác!");
         }
       }
     }
   </script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      chuyenVaiTro();
+      ['staffPass', 'adminPass'].forEach(function (id) {
+        document.getElementById(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') xuLyDangNhap(); });
+      });
+    });
+  </script>
+  <script src="icons.js"></script>
 </body>
 </html>

@@ -1,109 +1,84 @@
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đặt Dịch Vụ - Sky Services</title>
+  <title>Đặt dịch vụ - Sky</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 </head>
 <body>
-
-  <!-- THẺ FORM ĐẶT ĐƠN SQUIRCLE DẠNG KÍNH -->
-  <div class="card" style="width: 440px; max-width: 92vw; text-align: left; border-radius: 36px;">
-    <div style="text-align: center; margin-bottom: 14px;">
-      <div style="font-size: 32px; margin-bottom: 4px;">✨</div>
-      <h2 style="margin-bottom: 4px;">Phiếu Đặt Dịch Vụ</h2>
-      <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Trải nghiệm dịch vụ đồng hành cùng đội ngũ Sky</p>
-    </div>
+  <div class="shell">
+    <a class="back-link" href="lobby.html">← Về sảnh</a>
+    <header class="page-head">
+      <h1>Đặt dịch vụ</h1>
+      <p>Điền thông tin, kiểm tra hóa đơn rồi xác nhận. Staff sẽ nhận đơn và chat với bạn ngay trong sảnh.</p>
+    </header>
+    <ol class="steps" aria-label="Các bước đặt đơn">
+      <li class="now">1. Điền thông tin</li><li>2. Kiểm tra hóa đơn</li><li>3. Chat với staff</li>
+    </ol>
 
     <form id="formKhach" onsubmit="event.preventDefault(); kiemTraVaHienHoaDon();">
-      <label for="playerName">Tên của bạn:</label>
-      <input type="text" id="playerName" placeholder="Nhập tên của bạn vào đây..." required>
+      <fieldset class="group" style="border:1px solid var(--line)">
+        <legend>Thông tin của bạn</legend>
+        <label for="playerName">Tên trong game hoặc tên gọi</label>
+        <input type="text" id="playerName" placeholder="Ví dụ: Mây" autocomplete="nickname" required>
+        <label for="playerEmail">Gmail (không bắt buộc)</label>
+        <input type="email" id="playerEmail" placeholder="skylove@gmail.com" autocomplete="email" onblur="kiemTraUuDaiEmail()">
+        <div id="msgEmailStatus" class="status-msg" style="display:none"></div>
+        <p class="hint">Nhập Gmail để tích điểm và nhận ưu đãi dành cho hội viên.</p>
+      </fieldset>
 
-      <label for="playerEmail">Gmail tích điểm & nhận ưu đãi (Tùy chọn):</label>
-      <input type="email" id="playerEmail" placeholder="vd: skylove@gmail.com" onblur="kiemTraUuDaiEmail()">
-      <div id="msgEmailStatus" style="font-size: 12px; margin-top: -8px; margin-bottom: 12px; display: none;"></div>
+      <fieldset class="group" style="border:1px solid var(--line)">
+        <legend>Dịch vụ</legend>
+        <label for="mangDichVu">Loại dịch vụ</label>
+        <select id="mangDichVu" onchange="capNhatGoiCuTheTheoMang()" required>
+          <option value="chua_chon">Đang tải bảng giá...</option>
+        </select>
+        <label for="cuThe">Gói cụ thể</label>
+        <select id="cuThe" required>
+          <option value="none">Chọn loại dịch vụ trước</option>
+        </select>
+      </fieldset>
 
-      <label for="mangDichVu">Bạn muốn đặt dịch vụ nào?</label>
-      <select id="mangDichVu" onchange="capNhatGoiCuTheTheoMang()" required>
-        <option value="chua_chon">-- Đang đồng bộ bảng giá... --</option>
-      </select>
+      <fieldset class="group" style="border:1px solid var(--line)">
+        <legend>Lịch hẹn và thanh toán</legend>
+        <label for="thoiGianBatDau">Ngày và giờ bắt đầu</label>
+        <input type="datetime-local" id="thoiGianBatDau" required>
+        <label for="phuongThucTT">Hình thức thanh toán</label>
+        <select id="phuongThucTT">
+          <option value="Tien_VND">Tiền mặt (ngân hàng hoặc Momo)</option>
+          <option value="Tim_Sky">Tim Sky</option>
+        </select>
+        <label for="yeuCau">Ghi chú cho staff (không bắt buộc)</label>
+        <textarea id="yeuCau" rows="3" placeholder="Ví dụ: muốn chơi vào buổi tối, cần staff nói chuyện nhẹ nhàng"></textarea>
+      </fieldset>
 
-      <label for="cuThe">Cụ thể gói dịch vụ:</label>
-      <select id="cuThe" required>
-        <option value="none">-- Vui lòng chọn mảng ở trên trước --</option>
-      </select>
-
-      <label for="thoiGianBatDau">Lịch hẹn (Ngày & Giờ bắt đầu):</label>
-      <input type="datetime-local" id="thoiGianBatDau" required>
-
-      <label for="phuongThucTT">Hình thức thanh toán:</label>
-      <select id="phuongThucTT">
-        <option value="Tien_VND">Tiền mặt (Ngân hàng / Momo)</option>
-        <option value="Tim_Sky">Tim Sky</option>
-      </select>
-
-      <label for="yeuCau">Yêu cầu hoặc ghi chú thêm:</label>
-      <input type="text" id="yeuCau" placeholder="Ghi chú thêm cho Staff phụ trách...">
-
-      <div style="display: flex; gap: 10px; margin-top: 10px;">
-        <button type="button" onclick="kiemTraVaHienHoaDon()" style="flex: 2; background: var(--sky-gradient); color: white;">
-          Kiểm Tra Hóa Đơn 📑
-        </button>
-        <button type="button" onclick="window.location.href='lobby.html'" style="flex: 1; background: rgba(241, 245, 249, 0.85); color: var(--text-primary); border: 1px solid #cbd5e1;">
-          Về Sảnh
-        </button>
+      <div class="action-bar">
+        <button type="button" class="btn-secondary" onclick="window.location.href='lobby.html'">Về sảnh</button>
+        <button type="button" class="btn-gold" onclick="kiemTraVaHienHoaDon()">Kiểm tra hóa đơn</button>
       </div>
     </form>
   </div>
 
-  <!-- POPUP HÓA ĐƠN LIQUID GLASS -->
-  <div id="modalHoaDonOrder" class="modal-overlay">
-    <div class="modal-content" style="max-width: 400px; width: 92%; padding: 28px; border-radius: 36px;">
-      
-      <div style="border-bottom: 1px solid rgba(226, 232, 240, 0.8); padding-bottom: 12px; margin-bottom: 16px; text-align: center;">
-        <h3 style="margin: 0; color: #0284c7; letter-spacing: -0.02em;">📑 HÓA ĐƠN ĐẶT ĐƠN</h3>
-        <p style="font-size: 12px; color: var(--text-muted); margin: 3px 0 0 0;">Vui lòng kiểm tra lại thông tin chi phí</p>
+  <div id="modalHoaDonOrder" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+    <div class="modal-content" style="width:420px">
+      <h3 id="invTitle">Hóa đơn đặt dịch vụ</h3>
+      <p class="hint" style="margin-bottom:12px">Kiểm tra lại chi phí trước khi xác nhận.</p>
+      <div class="invoice-row"><span>Dịch vụ</span><strong id="invTenDichVu">-</strong></div>
+      <div class="invoice-row"><span>Phí dịch vụ</span><strong id="invPhiDichVu">-</strong></div>
+      <div class="invoice-row"><span>Ưu đãi</span><strong id="invGiamGia" style="color:var(--warn)">0đ</strong></div>
+      <div class="invoice-row total"><span>Tổng thanh toán</span><strong id="invTongTien">-</strong></div>
+      <div class="rules-box">
+        <strong>Lưu ý khi đặt dịch vụ</strong>
+        <div id="invNoiDungLuat" style="white-space:pre-line">• Khách hàng và staff trao đổi lịch sự, tôn trọng lẫn nhau.
+• Nếu có điều gì chưa hài lòng, bấm Báo cáo để Admin hỗ trợ.</div>
       </div>
-
-      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; font-size: 13.5px;">
-        <div style="display: flex; justify-content: space-between;">
-          <span style="color: var(--text-muted);">Tên dịch vụ:</span>
-          <strong id="invTenDichVu" style="color: var(--text-primary); text-align: right;">-</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between;">
-          <span style="color: var(--text-muted);">Phí dịch vụ:</span>
-          <strong id="invPhiDichVu" style="color: var(--text-primary); text-align: right;">-</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between;">
-          <span style="color: var(--text-muted);">Ưu đãi giảm giá:</span>
-          <strong id="invGiamGia" style="color: #ea580c; text-align: right;">0đ</strong>
-        </div>
-        <div style="display: flex; justify-content: space-between; border-top: 1px dashed #cbd5e1; padding-top: 10px; font-size: 15px;">
-          <span style="font-weight: 700; color: var(--text-primary);">Tổng thanh toán:</span>
-          <strong id="invTongTien" style="color: #16a34a; font-size: 16.5px; text-align: right;">-</strong>
-        </div>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="btn-secondary" style="flex:1" onclick="dongModalHoaDon()">Quay lại</button>
+        <button type="button" id="btnXacNhanOrder" class="btn-gold" style="flex:2" onclick="xacNhanLuuDon()">Xác nhận và vào sảnh</button>
       </div>
-
-      <div style="background: rgba(248, 250, 252, 0.8); border: 1px solid rgba(226, 232, 240, 0.9); border-radius: var(--radius-inner); padding: 12px; font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-bottom: 18px;">
-        <strong style="color: var(--text-primary); display: block; margin-bottom: 4px;">Một số quy định lưu ý:</strong>
-        <div id="invNoiDungLuat" style="white-space: pre-line;">
-          • Khách hàng và Staff trao đổi lịch sự, tôn trọng lẫn nhau.
-          • Nếu có điều gì không hài lòng vui lòng bấm nút Báo Cáo để Admin can thiệp.
-        </div>
-      </div>
-
-      <div style="display: flex; gap: 10px;">
-        <button type="button" id="btnXacNhanOrder" onclick="xacNhanLuuDon()" style="flex: 2; background: #0f172a; color: white;">
-          Xác Nhận & Vào Sảnh ✨
-        </button>
-        <button type="button" onclick="dongModalHoaDon()" style="flex: 1; background: rgba(241, 245, 249, 0.85); color: var(--text-primary); border: 1px solid #cbd5e1;">
-          Quay Lại
-        </button>
-      </div>
-
     </div>
   </div>
 
@@ -221,9 +196,9 @@
       var pttt = document.getElementById("phuongThucTT").value;
       var yc = document.getElementById("yeuCau").value.trim();
 
-      if (!tenKhach) { alert("Vui lòng nhập tên của bạn!"); return; }
+      if (!tenKhach) { alert("Vui lòng nhập tên của bạn."); return; }
       if (mang === "chua_chon" || cuThe === "none" || !thoiGian) {
-        alert("Vui lòng chọn đầy đủ mảng dịch vụ, gói cụ thể và giờ hẹn!");
+        alert("Vui lòng chọn mảng dịch vụ, gói cụ thể và giờ hẹn.");
         return;
       }
 
@@ -289,7 +264,7 @@
       if (!donHangTamThoi) return;
       var btn = document.getElementById("btnXacNhanOrder");
       btn.disabled = true;
-      btn.innerText = "Đang gửi đơn... ⏳";
+      btn.innerText = "Đang gửi đơn...";
 
       var newOrderRef = db.ref('donHangSky').push();
       newOrderRef.set(donHangTamThoi).then(function() {
@@ -300,9 +275,16 @@
       }).catch(function(err) {
         alert("Lỗi lưu đơn: " + err.message);
         btn.disabled = false;
-        btn.innerText = "Xác Nhận & Vào Sảnh ✨";
+        btn.innerText = "Xác nhận và vào sảnh";
       });
     }
   </script>
+  <script>
+    (function () {
+      var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      document.getElementById('thoiGianBatDau').min = d.toISOString().slice(0, 16);
+    })();
+  </script>
+  <script src="icons.js"></script>
 </body>
 </html>
