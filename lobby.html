@@ -1135,31 +1135,28 @@
       });
     });
 
-    Promise.all([db.ref('danhSachStaff').once('value'), db.ref('donHangSky').once('value'), db.ref('feedbacks').once('value')]).then(function(res) {
-      var sList = res[0].val() || {}, orders = res[1].val() || {}, fbs = res[2].val() || {};
-      var box = document.getElementById("danhSachTheTreoStaff");
-      box.innerHTML = "";
-      Object.keys(sList).forEach(function(k) {
-        var st = sList[k];
-        var count = 0;
-        Object.values(orders).forEach(function(d) { if (d.staffNhan === st.icon && d.trangThai === "hoan_thanh") count++; });
-        var tongS = 0, countF = 0;
-        Object.values(fbs).forEach(function(f) { if (f.staffPhuTrach === st.ten) { tongS += f.sao; countF++; } });
-        var tb = countF > 0 ? (tongS / countF).toFixed(1) : "5.0";
-
-        box.innerHTML += `
-          <div class="lobby-section staff-card">
-            <div class="staff-av">${st.icon || "🌸"}</div>
-            <strong style="font-size:16px;">${st.ten}</strong>
-            <p style="font-size:12px; color:var(--accent-sky); font-weight:700; margin:4px 0 8px 0;">${(st.kyNang || []).join(" • ").toUpperCase()}</p>
-            <div style="display:flex; justify-content:center; gap:12px; font-size:12px; color:var(--text-muted);">
-              <span>📦 ${count} đơn</span>
-              <span>⭐ ${tb}★</span>
-            </div>
-          </div>
-        `;
-      });
-    });
+    (function () {
+      var S = {}, O = {}, F = {}, LB = { uber: "Uber", host: "Host", logacc: "Log Acc" };
+      function ve() {
+        var box = document.getElementById("danhSachTheTreoStaff"); box.innerHTML = "";
+        var ks = Object.keys(S); if (!ks.length) { box.innerHTML = '<p class="empty-note">Chưa có staff nào.</p>'; return; }
+        ks.forEach(function (k) {
+          var st = S[k], done = 0, busy = false, tong = 0, nf = 0;
+          Object.values(O).forEach(function (d) {
+            if (d.staffNhan !== st.icon) return;
+            if (d.trangThai === "hoan_thanh") done++; else if (d.daNhan && !(d.khachHoanThanh && d.staffHoanThanh)) busy = true;
+          });
+          Object.values(F).forEach(function (f) { if (f.staffPhuTrach === st.ten) { tong += f.sao; nf++; } });
+          var chips = (st.kyNang || []).map(function (m) { return '<span class="chip-svc svc-' + escH(m) + '">' + (LB[m] || escH(m)) + '</span>'; }).join("");
+          box.innerHTML += '<div class="lobby-section staff-card"><div class="staff-av">' + escH(st.icon || "🌸") + '</div><strong style="font-size:16px">' + escH(st.ten) + '</strong><div>' + chips + '</div>' +
+            '<span class="st-badge ' + (busy ? "busy" : "ready") + '">' + (busy ? "Đang bận" : "Sẵn sàng") + '</span>' +
+            '<div class="st-meta"><span>⭐ ' + (nf ? (tong / nf).toFixed(1) + " (" + nf + ")" : "Chưa có đánh giá") + '</span><span>📦 ' + done + ' đơn</span></div></div>';
+        });
+      }
+      db.ref('danhSachStaff').on('value', function (s) { S = s.val() || {}; ve(); });
+      db.ref('donHangSky').on('value', function (s) { O = s.val() || {}; ve(); });
+      db.ref('feedbacks').on('value', function (s) { F = s.val() || {}; ve(); });
+    })();
 
     db.ref('feedbacks').on('value', function(snap) {
       var data = snap.val(), box = document.getElementById("feedbackWall");

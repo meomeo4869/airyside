@@ -71,3 +71,16 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* Giao diện theo mùa: admin chọn tại tab Tổng quan, lưu ở caiDatPage/muaGiaoDien. Có nhớ cục bộ để khỏi nháy màu khi mở trang. */
+(function () {
+  var root = document.documentElement;
+  function auto() { var m = new Date().getMonth() + 1; return m >= 2 && m <= 4 ? 'xuan' : m >= 5 && m <= 7 ? 'ha' : m >= 8 && m <= 10 ? 'thu' : 'dong'; }
+  function apply(v) {
+    v = v || 'mac_dinh';
+    root.setAttribute('data-season', v === 'mac_dinh' ? '' : (v === 'auto' ? auto() : v));
+    try { localStorage.setItem('sky_season', v); } catch (e) {}
+  }
+  try { apply(localStorage.getItem('sky_season')); } catch (e) {}
+  try { firebase.database().ref('caiDatPage/muaGiaoDien').on('value', function (s) { apply(s.val()); }); } catch (e) {}
+})();

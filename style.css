@@ -15,7 +15,7 @@
 body {
   font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 15px; line-height: 1.55;
   color: var(--ink); margin: 0; min-height: 100vh;
-  background: linear-gradient(180deg, #dfe1fa 0, #f9e6e1 220px, var(--mist) 420px) no-repeat, var(--mist);
+  background: linear-gradient(180deg, var(--band-a) 0, var(--band-b) 220px, var(--mist) 420px) no-repeat, var(--mist);
 }
 h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -.01em; }
 h1 { font-size: 26px; } h2 { font-size: 20px; } h3 { font-size: 17px; }
@@ -23,7 +23,7 @@ a { color: var(--primary); }
 
 body.login-layout {
   display: flex; align-items: center; justify-content: center; padding: 20px;
-  background: linear-gradient(180deg, #232a5c 0%, #5a5fb0 55%, var(--rose) 100%) fixed;
+  background: linear-gradient(180deg, var(--hero-a) 0%, var(--hero-b) 55%, var(--rose) 100%) fixed;
 }
 body.admin-layout, body.lobby-layout, body.staff-layout { display: block; padding-bottom: 80px; }
 
@@ -211,7 +211,7 @@ h2 .ic, h3 .ic { color: var(--primary); margin-right: 4px; }
 .nav-logo { color: var(--primary); font-size: 20px; line-height: 1; }
 .lobby-page { animation: none; }
 .hero { padding: 34px 30px; margin-bottom: 20px; border-radius: var(--r-card); color: #fff;
-  background: linear-gradient(135deg, #232a5c 0%, #4a52a8 60%, #8d79b8 100%); box-shadow: var(--shadow); }
+  background: linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 60%, var(--hero-c) 100%); box-shadow: var(--shadow); }
 .hero h1 { margin: 0 0 10px; font-size: 30px; max-width: 520px; }
 .hero p { margin: 0 0 22px; max-width: 520px; color: #d9dcf5; }
 .hero .cta { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -329,3 +329,34 @@ h2 .ic, h3 .ic { color: var(--primary); margin-right: 4px; }
 #boxGhimMaKBKhach, #boxGhimMaKBStaff, #boxTienDoTimKhach, #boxTruTimStaff { padding: 3px 12px !important; }
 .chat-actionbar { padding: 6px 12px 0; } .chat-actionbar button { min-height: 32px; }
 .chat-header button { font-size: 12px !important; }
+
+/* ---------- Giao diện theo mùa ---------- */
+:root { --hero-a: #232a5c; --hero-b: #4a52a8; --hero-c: #8d79b8; --band-a: #dfe1fa; --band-b: #f9e6e1; }
+html[data-season="xuan"] { --primary: #b83a78; --primary-d: #962d61; --hero-a: #5b2a52; --hero-b: #a14a8a; --hero-c: #e7a1b8; --band-a: #fbe3ee; --band-b: #fdf0e6; --rose: #f7b6cf; }
+html[data-season="ha"]   { --primary: #0e7490; --primary-d: #0b5d73; --hero-a: #0b3d5c; --hero-b: #1478a6; --hero-c: #6cc5d8; --band-a: #d9f1f7; --band-b: #fdf3dc; --rose: #9fdcea; }
+html[data-season="thu"]  { --primary: #c2410c; --primary-d: #9a3412; --hero-a: #5a2a12; --hero-b: #b4541c; --hero-c: #e8a65c; --band-a: #fde8d2; --band-b: #f6ead8; --rose: #f2b98a; }
+html[data-season="dong"] { --primary: #334e99; --primary-d: #263b78; --hero-a: #1b2a52; --hero-b: #3c5fa8; --hero-c: #9fc1e8; --band-a: #e3ecf8; --band-b: #f1f5fb; --rose: #b8cdee; }
+
+/* ---------- Thẻ staff ---------- */
+.staff-av { width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px;
+  background: radial-gradient(circle at 30% 25%, #fff, var(--mist)); border: 2px solid var(--line); }
+.chip-svc { display: inline-block; margin: 4px 2px 0; padding: 2px 10px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; color: #fff; background: var(--c, var(--primary)); }
+.st-badge { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; }
+.st-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.st-badge.ready { background: #e3f6e8; color: #15803d; } .st-badge.busy { background: #fdecd2; color: #b45309; }
+.st-meta { display: flex; justify-content: center; gap: 14px; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- Tổng quan admin ---------- */
+.ov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 12px 0 18px; }
+.ov-card { padding: 14px 16px; background: var(--mist); border-radius: var(--r-in); }
+.ov-card small { display: block; font-size: 12.5px; color: var(--muted); } .ov-card strong { display: block; margin-top: 2px; font-size: 26px; line-height: 1.2; }
+.ov-card em { font-style: normal; font-size: 12px; color: var(--muted); } .ov-card.warn strong { color: var(--warn); }
+.ov-cols { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; } @media (max-width: 800px) { .ov-cols { grid-template-columns: 1fr; } }
+.ov-box { border: 1px solid var(--line); border-radius: var(--r-in); padding: 14px 16px; } .ov-box h4 { margin: 0 0 10px; }
+.ov-bar { fill: var(--primary); } .ov-bar.today { fill: var(--gold); }
+.ov-lbl, .ov-val { font-size: 11px; text-anchor: middle; } .ov-lbl { fill: var(--muted); } .ov-val { fill: var(--ink); font-weight: 600; }
+.ov-list { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+.ov-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 8px 0; border-bottom: 1px solid #eef0f7; }
+.ov-list em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--muted); }
+.ov-tag { padding: 1px 8px; border-radius: 9999px; background: var(--mist); font-size: 11.5px; }
+.ov-season { display: flex; flex-wrap: wrap; gap: 8px; } .ov-season button.on { background: var(--gold) !important; color: var(--ink) !important; }
