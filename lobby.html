@@ -27,6 +27,7 @@
   <main class="lobby-container">
     <section id="tab-home" class="lobby-page active-page">
       <div class="hero">
+        <svg class="hero-stars" viewBox="0 0 600 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><circle class="tw" cx="165" cy="44" r="1.2" fill="#fff" opacity="0.47"/><circle class="tw" cx="534" cy="30" r="1.2" fill="#fff" opacity="0.48"/><circle class="tw" cx="519" cy="60" r="0.8" fill="#fff" opacity="0.67"/><circle class="tw" cx="295" cy="67" r="0.9" fill="#fff" opacity="0.66"/><circle class="tw" cx="63" cy="63" r="1.5" fill="#fff" opacity="0.74"/><circle class="tw" cx="291" cy="153" r="1.4" fill="#fff" opacity="0.47"/><circle class="tw" cx="373" cy="17" r="1.4" fill="#fff" opacity="0.52"/><circle class="tw" cx="474" cy="42" r="1.4" fill="#fff" opacity="0.74"/><circle class="tw" cx="92" cy="32" r="1.4" fill="#fff" opacity="0.77"/><circle class="tw" cx="450" cy="30" r="1.4" fill="#fff" opacity="0.48"/><circle class="tw" cx="290" cy="164" r="1.0" fill="#fff" opacity="0.79"/><circle class="tw" cx="478" cy="204" r="1.1" fill="#fff" opacity="0.74"/><circle class="tw" cx="232" cy="98" r="1.1" fill="#fff" opacity="0.85"/><circle class="tw" cx="384" cy="26" r="1.4" fill="#fff" opacity="0.71"/><circle class="tw" cx="435" cy="192" r="1.3" fill="#fff" opacity="0.75"/><circle class="tw" cx="297" cy="36" r="1.4" fill="#fff" opacity="0.53"/><circle class="tw" cx="175" cy="44" r="1.8" fill="#fff" opacity="0.66"/><circle class="tw" cx="299" cy="201" r="1.4" fill="#fff" opacity="0.84"/><circle class="tw" cx="420" cy="93" r="1.6" fill="#fff" opacity="0.75"/><circle class="tw" cx="556" cy="210" r="1.3" fill="#fff" opacity="0.87"/><circle class="tw" cx="138" cy="127" r="1.6" fill="#fff" opacity="0.48"/><circle class="tw" cx="418" cy="171" r="1.4" fill="#fff" opacity="0.79"/><circle class="tw" cx="488" cy="78" r="1.6" fill="#fff" opacity="0.89"/><circle class="tw" cx="437" cy="11" r="1.8" fill="#fff" opacity="0.63"/><circle class="tw" cx="59" cy="132" r="0.9" fill="#fff" opacity="0.83"/><circle class="tw" cx="326" cy="195" r="1.1" fill="#fff" opacity="0.65"/><circle class="tw" cx="514" cy="26" r="1.0" fill="#fff" opacity="0.65"/><circle class="tw" cx="402" cy="41" r="1.7" fill="#fff" opacity="0.88"/><circle class="tw" cx="142" cy="186" r="1.3" fill="#fff" opacity="0.63"/><circle class="tw" cx="454" cy="65" r="1.0" fill="#fff" opacity="0.54"/><circle class="tw" cx="378" cy="174" r="1.1" fill="#fff" opacity="0.69"/><circle class="tw" cx="561" cy="52" r="1.1" fill="#fff" opacity="0.45"/><circle class="tw" cx="214" cy="142" r="1.2" fill="#fff" opacity="0.73"/><circle class="tw" cx="324" cy="182" r="1.7" fill="#fff" opacity="0.93"/><path class="tw" d="M520 31Q520 40 529 40Q520 40 520 49Q520 40 511 40Q520 40 520 31Z" fill="#f2b544"/><path class="tw" d="M430 144Q430 150 436 150Q430 150 430 156Q430 150 424 150Q430 150 430 144Z" fill="#f2b544"/><path class="tw" d="M572 113Q572 120 579 120Q572 120 572 127Q572 120 565 120Q572 120 572 113Z" fill="#f2b544"/></svg>
         <h1>Dịch vụ đồng hành Sky, giá rõ ràng, đặt đơn trong một phút</h1>
         <p>Chọn gói, đặt lịch và chat trực tiếp với staff ngay trong sảnh. Theo dõi đơn của bạn ở bất kỳ lúc nào.</p>
         <div class="cta">
@@ -195,7 +196,8 @@
     </div>
 
     <!-- KHUNG GHIM MÃ KẾT BẠN 2 CHIỀU -->
-    <div id="boxGhimMaKBKhach" style="background:#f0f9ff; border-bottom:1px solid #bae6fd; padding:6px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center;">
+    <div id="journeyKhach" class="jr-wrap"></div>
+      <div id="boxGhimMaKBKhach" style="background:#f0f9ff; border-bottom:1px solid #bae6fd; padding:6px 12px; font-size:12px; display:flex; justify-content:space-between; align-items:center;">
       <span id="txtGhimMaKBKhach" style="font-weight:600; color:#0369a1;">📌 Chưa có mã kết bạn Sky</span>
       <button type="button" id="btnCopyMaKhach" onclick="copyMaKBKhach()" style="display:none; padding:3px 10px; font-size:11px; background:#0284c7; color:white; border-radius:9999px;">Sao chép</button>
     </div>
@@ -562,6 +564,27 @@
     // 3. THEO DÕI VÀ ĐỒNG BỘ CHÍNH XÁC SỐ LƯỢNG BADGE & CỘT
     var orderListenersMap = {};
 
+    function giaiDoanDon(don) {
+      var tim = don.thanhToan === "Tim_Sky";
+      var tong = parseInt((don.giaNiemYet || "2").replace(/[^0-9]/g, "")) || 2, nhan = don.timDaNhan || 0;
+      if (don.trangThai === "hoan_thanh" && (!tim || don.daHoanTatTim)) return { s: 3, note: "Đơn đã hoàn tất. Cảm ơn bạn!" };
+      if (!don.daNhan) return { s: 1, note: "Đang chờ staff nhận đơn" };
+      var note;
+      if (don.thanhToan === "Tien_VND" && !don.daThanhToanFull) note = "Chờ bạn thanh toán, admin sẽ duyệt";
+      else if (don.khachHoanThanh && don.staffHoanThanh) note = tim ? "Đã xong dịch vụ. Nhận Tim: " + nhan + "/" + tong : "Đang hoàn tất đơn";
+      else if (don.khachHoanThanh) note = "Bạn đã báo xong, chờ staff xác nhận";
+      else if (don.staffHoanThanh) note = "Staff báo xong, chờ bạn xác nhận";
+      else note = "Đã kết nối. Trao đổi mã và bắt đầu nhé";
+      return { s: 2, note: note };
+    }
+    function veNhanhTienTrinh(don) {
+      var g = giaiDoanDon(don), ten = ["Khởi hành", "Chờ nhận", "Kết nối", "Hoàn thành"], ic = ["✨", "⏳", "💬", "✔"], h = '<ol class="jr" aria-label="Tiến trình đơn">';
+      for (var i = 0; i < 4; i++) {
+        var c = i < g.s ? "done" : (i === g.s ? (g.s === 3 ? "done" : "now") : "todo");
+        h += '<li class="' + c + '"' + (c === "now" ? ' aria-current="step"' : "") + '><span class="jr-dot">' + ic[i] + '</span>' + ten[i] + '</li>';
+      }
+      return h + '</ol><p class="jr-note">' + g.note + '</p>';
+    }
     function theoDoiCacDonCuaKhach() {
       var boxPending = document.getElementById("listOrdersPending");
       var boxRunning = document.getElementById("listOrdersRunning");
@@ -609,6 +632,7 @@
                 <span style="color:#ea580c; font-weight:bold;">${don.giaNiemYet}</span>
               </div>
               <div style="font-size:11.5px; color:#64748b; margin:4px 0;">📅 Hẹn: ${don.thoiGianHen || "N/A"}</div>
+              ${veNhanhTienTrinh(don)}
           `;
 
           // PHÂN NHÁNH 3 CỘT:
@@ -742,6 +766,7 @@
         }
 
         currentDonHangData = don;
+        document.getElementById("journeyKhach").innerHTML = veNhanhTienTrinh(don);
         currentTenKhach = don.tenKhach;
         currentStaffCuaDon = don.staffNhan;
         document.getElementById("chatTitleKhach").innerText = `Chat: ${don.cuThe} (${don.staffNhan})`;
