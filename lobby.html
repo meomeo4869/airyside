@@ -103,6 +103,7 @@
     <section id="tab-orders" class="lobby-page" style="display: none;">
       <h2 class="page-title">📦 Đơn hàng của bạn</h2>
       <p class="page-sub">Theo dõi tiến trình, chat với staff và quản lý đơn.</p>
+      <div id="journeyBoard" class="jb"></div>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
         <div class="order-col wait"><div class="col-head"><span>⏳ Chờ staff nhận</span><span id="badgePendingCount" class="count">0</span></div><div id="listOrdersPending"><p class="empty-note">Không có đơn chờ.</p></div></div>
         <div class="order-col run"><div class="col-head"><span>💬 Đang trao đổi</span><span id="badgeRunningCount" class="count">0</span></div><div id="listOrdersRunning"><p class="empty-note">Chưa có đơn đang chạy. Chọn gói trong bảng giá để bắt đầu.</p></div></div>
@@ -578,12 +579,23 @@
       return { s: 2, note: note };
     }
     function veNhanhTienTrinh(don) {
-      var g = giaiDoanDon(don), ten = ["Khởi hành", "Chờ nhận", "Kết nối", "Hoàn thành"], ic = ["✨", "⏳", "💬", "✔"], h = '<ol class="jr" aria-label="Tiến trình đơn">';
+      var g = giaiDoanDon(don), ten = ["Khởi hành", "Chờ nhận", "Kết nối", "Hoàn thành"], ic = ["✨", "⏳", "💬", "✔"],
+          cap = ["Đã gửi yêu cầu", "Staff tiếp nhận đơn", "Chat, trao đổi mã, thanh toán", "Xác nhận và đánh giá"], h = '<ol class="jr" aria-label="Tiến trình đơn">';
       for (var i = 0; i < 4; i++) {
         var c = i < g.s ? "done" : (i === g.s ? (g.s === 3 ? "done" : "now") : "todo");
-        h += '<li class="' + c + '"' + (c === "now" ? ' aria-current="step"' : "") + '><span class="jr-dot">' + ic[i] + '</span>' + ten[i] + '</li>';
+        h += '<li class="' + c + '"' + (c === "now" ? ' aria-current="step"' : "") + '><span class="jr-dot">' + ic[i] + '</span>' + ten[i] + '<small>' + cap[i] + '</small></li>';
       }
       return h + '</ol><p class="jr-note">' + g.note + '</p>';
+    }
+    var _jb = {};
+    function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    function veBangTienTrinh() {
+      var box = document.getElementById("journeyBoard"); if (!box) return;
+      box.innerHTML = Object.keys(_jb).filter(function(id) { return giaiDoanDon(_jb[id]).s < 3; }).map(function(id) {
+        var d = _jb[id];
+        return '<div class="jb-card"><div class="jb-head"><div><strong>' + escH((d.mangDichVu || "").toUpperCase()) + ' - ' + escH(d.cuThe) + '</strong><span>' + escH(d.giaNiemYet) + ' · Hẹn ' + escH(d.thoiGianHen || "N/A") + '</span></div>' +
+          (d.daNhan ? '<button type="button" onclick="moChatChoDon(\'' + id + '\')">💬 Mở chat</button>' : '') + '</div>' + veNhanhTienTrinh(d) + '</div>';
+      }).join("");
     }
     function theoDoiCacDonCuaKhach() {
       var boxPending = document.getElementById("listOrdersPending");
@@ -614,7 +626,7 @@
           if (!don) {
             myOrderIds = myOrderIds.filter(function(id) { return id !== orderId; });
             localStorage.setItem("myOrderIdsList", JSON.stringify(myOrderIds));
-            delete danhSachDonDangChayKhach[orderId];
+            delete danhSachDonDangChayKhach[orderId]; delete _jb[orderId]; veBangTienTrinh();
             var el = document.getElementById("card-order-" + orderId);
             if (el) el.remove();
             capNhatSoLuongBadgeThucTe();
@@ -622,6 +634,7 @@
             return;
           }
 
+          _jb[orderId] = don; veBangTienTrinh();
           var existingCard = document.getElementById("card-order-" + orderId);
           if (existingCard) existingCard.remove();
 
@@ -632,7 +645,6 @@
                 <span style="color:#ea580c; font-weight:bold;">${don.giaNiemYet}</span>
               </div>
               <div style="font-size:11.5px; color:#64748b; margin:4px 0;">📅 Hẹn: ${don.thoiGianHen || "N/A"}</div>
-              ${veNhanhTienTrinh(don)}
           `;
 
           // PHÂN NHÁNH 3 CỘT:
@@ -766,7 +778,7 @@
         }
 
         currentDonHangData = don;
-        document.getElementById("journeyKhach").innerHTML = veNhanhTienTrinh(don);
+        document.getElementById("journeyKhach").textContent = giaiDoanDon(don).note;
         currentTenKhach = don.tenKhach;
         currentStaffCuaDon = don.staffNhan;
         document.getElementById("chatTitleKhach").innerText = `Chat: ${don.cuThe} (${don.staffNhan})`;
