@@ -1,7 +1,7 @@
 /* Tab Tổng quan cho Admin: số liệu realtime, biểu đồ doanh thu 7 ngày, hoạt động gần đây, chọn giao diện theo mùa. */
 (function () {
   if (!window.firebase || !document.getElementById('ovCards')) return;
-  var db = firebase.database(), D = { o: {}, f: {}, m: {}, r: {} }, season = 'mac_dinh';
+  var db = firebase.database(), D = { o: {}, f: {}, m: {}, r: {}, h: {}, t: {} }, season = 'mac_dinh';
   var $ = function (i) { return document.getElementById(i); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   function money(d) { var s = String(d.giaNiemYet || ''), n = parseInt(s.replace(/[^0-9]/g, '')) || 0; return (/k/i.test(s) && !/đ/i.test(s)) ? n * 1000 : n; }
@@ -42,12 +42,24 @@
       return '<li><strong>' + esc(v.cuThe || v.mangDichVu) + '</strong> ' + esc(v.tenKhach) + ' <span class="ov-tag">' + tt + '</span><em>' + ago(v.thoiGianTao) + '</em></li>';
     }).join('') : '<li>Chưa có đơn nào.</li>';
 
+    var hs = Object.keys(D.h || {}).map(function (k) { return D.h[k]; }).sort(function (a, b) { return b.thoiGian - a.thoiGian; }).slice(0, 6), lim = Date.now() - 30 * 864e5, warn = '';
+    Object.keys(D.t || {}).forEach(function (k) {
+      var c = D.t[k], n = Object.keys(c.muonLan || {}).map(function (x) { return c.muonLan[x]; }).filter(function (t) { return t > lim; }).length;
+      if (n >= 3) warn += '<div class="ov-warn"><span>' + esc(c.ten || k) + ' hủy muộn ' + n + ' lần trong 30 ngày</span><button type="button" data-bl="' + esc(k) + '" data-ten="' + esc(c.ten || k) + '">Đưa vào danh sách đen</button></div>';
+    });
+    $('ovHuy').innerHTML = warn + (hs.length ? '<ul class="ov-list">' + hs.map(function (h) {
+      return '<li><strong>' + esc(h.ten) + '</strong> ' + esc(h.cuThe) + ' <span class="ov-tag">' + (h.muon ? 'Hủy muộn' : 'Hủy sớm') + '</span><span>' + esc(h.lyDo) + (h.ghiChu ? ': ' + esc(h.ghiChu) : '') + '</span><em>' + ago(h.thoiGian) + '</em></li>';
+    }).join('') + '</ul>' : '<p class="hint" style="margin:0">Chưa có đơn nào bị hủy.</p>');
     $('ovSeason').innerHTML = [['mac_dinh', 'Mặc định'], ['auto', 'Tự động theo tháng'], ['xuan', 'Xuân'], ['ha', 'Hạ'], ['thu', 'Thu'], ['dong', 'Đông']].map(function (s) {
       return '<button type="button" class="' + (season === s[0] ? 'on' : '') + '" data-s="' + s[0] + '">' + s[1] + '</button>';
     }).join('');
   }
+  $('ovHuy').addEventListener('click', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-bl');
+    if (k && confirm('Đưa khách này vào danh sách đen? Họ sẽ không đặt được đơn mới.')) db.ref('blackListKhach/' + k).set({ ten: e.target.getAttribute('data-ten'), thoiGian: Date.now(), lyDo: 'Hủy muộn nhiều lần' });
+  });
   $('ovSeason').addEventListener('click', function (e) { var s = e.target.getAttribute && e.target.getAttribute('data-s'); if (s) db.ref('caiDatPage/muaGiaoDien').set(s); });
-  [['donHangSky', 'o'], ['feedbacks', 'f'], ['thanhVienSky', 'm'], ['danhSachBaoCao', 'r']].forEach(function (p) { db.ref(p[0]).on('value', function (s) { D[p[1]] = s.val() || {}; render(); }); });
+  [['donHangSky', 'o'], ['feedbacks', 'f'], ['thanhVienSky', 'm'], ['danhSachBaoCao', 'r'], ['lichSuHuy', 'h'], ['thongKeHuy', 't']].forEach(function (p) { db.ref(p[0]).on('value', function (s) { D[p[1]] = s.val() || {}; render(); }); });
   db.ref('caiDatPage/muaGiaoDien').on('value', function (s) { season = s.val() || 'mac_dinh'; render(); });
   render();
 })();

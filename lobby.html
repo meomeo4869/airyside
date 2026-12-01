@@ -19,6 +19,7 @@
         <button type="button" class="nav-item" data-nav="pricing" onclick="chuyenTrang('pricing', this)">Bảng giá</button>
         <button type="button" class="nav-item" data-nav="rules" onclick="chuyenTrang('rules', this)">Lịch và luật</button>
         <button type="button" class="nav-item" data-nav="feedback" onclick="chuyenTrang('feedback', this)">Đánh giá</button>
+        <button type="button" class="nav-item" data-nav="profile" onclick="chuyenTrang('profile', this); taiHoSo(); veLichSu();">Hồ sơ</button>
       </div>
       <button type="button" class="btn-nav-order" onclick="chuyenTrang('orders', null)">📦 Đơn của bạn</button>
     </div>
@@ -98,6 +99,14 @@
         <div class="lobby-section rule-card svc-host"><h4>🌸 Luật mảng Host</h4><div id="noiDungLuatHost" style="font-size:14px;color:var(--muted);line-height:1.65;white-space:pre-line">Đang tải...</div></div>
         <div class="lobby-section rule-card svc-logacc"><h4>🔒 Luật mảng Log Acc</h4><div id="noiDungLuatLogAcc" style="font-size:14px;color:var(--muted);line-height:1.65;white-space:pre-line">Đang tải...</div></div>
       </div>
+    <div class="lobby-section" style="margin-top:16px">
+        <h2>Chính sách hủy đơn</h2>
+        <ul style="line-height:1.8;padding-left:20px;margin:0">
+          <li><strong>Chưa có staff nhận:</strong> hủy miễn phí, không ảnh hưởng gì.</li>
+          <li><strong>Staff đã nhận:</strong> vẫn hủy được nhưng phải ghi lý do và tính là hủy muộn. Từ 3 lần hủy muộn trong 30 ngày, admin có thể hạn chế đặt đơn.</li>
+          <li><strong>Đơn tiền đã thanh toán:</strong> không tự hủy được, hãy bấm Báo cáo trong khung chat để admin hỗ trợ.</li>
+        </ul>
+      </div>
     </section>
 
     <section id="tab-orders" class="lobby-page" style="display: none;">
@@ -117,6 +126,15 @@
       <div id="feedbackWall" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;">
         <p class="empty-note">Đang tải đánh giá...</p>
       </div>
+    </section>
+  <section id="tab-profile" class="lobby-page" style="display: none;">
+      <h2 class="page-title">Hồ sơ của bạn</h2>
+      <p class="page-sub">Nhập Gmail đã dùng khi đặt đơn để xem hạng hội viên và ưu đãi.</p>
+      <div class="lobby-section">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" id="hsEmail" placeholder="skylove@gmail.com" style="flex:1;min-width:200px;margin:0"><button type="button" onclick="taiHoSo()">Xem hồ sơ</button></div>
+        <div id="hsInfo" style="margin-top:14px"></div>
+      </div>
+      <div class="lobby-section"><h3 style="margin-top:0">Lịch sử đơn trên thiết bị này</h3><div id="hsLichSu"></div></div>
     </section>
   </main>
 
@@ -569,7 +587,10 @@
       var tim = don.thanhToan === "Tim_Sky";
       var tong = parseInt((don.giaNiemYet || "2").replace(/[^0-9]/g, "")) || 2, nhan = don.timDaNhan || 0;
       if (don.trangThai === "hoan_thanh" && (!tim || don.daHoanTatTim)) return { s: 3, note: "Đơn đã hoàn tất. Cảm ơn bạn!" };
-      if (!don.daNhan) return { s: 1, note: "Đang chờ staff nhận đơn" };
+      if (!don.daNhan) {
+        var dd = don.staffChiDinhTen, mo = !dd || Date.now() - (don.thoiGianTao || 0) >= 900000;
+        return { s: 1, note: dd ? (mo ? "Đơn đã mở cho các staff cùng mảng (" + dd + " chưa nhận)" : "Đang chờ " + dd + " nhận đơn. Sau 15 phút sẽ mở cho staff khác") : "Đang chờ staff nhận đơn" };
+      }
       var note;
       if (don.thanhToan === "Tien_VND" && !don.daThanhToanFull) note = "Chờ bạn thanh toán, admin sẽ duyệt";
       else if (don.khachHoanThanh && don.staffHoanThanh) note = tim ? "Đã xong dịch vụ. Nhận Tim: " + nhan + "/" + tong : "Đang hoàn tất đơn";
@@ -585,7 +606,7 @@
         var c = i < g.s ? "done" : (i === g.s ? (g.s === 3 ? "done" : "now") : "todo");
         h += '<li class="' + c + '"' + (c === "now" ? ' aria-current="step"' : "") + '><span class="jr-dot">' + ic[i] + '</span>' + ten[i] + '<small>' + cap[i] + '</small></li>';
       }
-      return h + '</ol><p class="jr-note">' + g.note + '</p>';
+      return h + '</ol><p class="jr-note">' + escH(g.note) + '</p>';
     }
     var _jb = {};
     function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -593,8 +614,8 @@
       var box = document.getElementById("journeyBoard"); if (!box) return;
       box.innerHTML = Object.keys(_jb).filter(function(id) { return giaiDoanDon(_jb[id]).s < 3; }).map(function(id) {
         var d = _jb[id];
-        return '<div class="jb-card"><div class="jb-head"><div><strong>' + escH((d.mangDichVu || "").toUpperCase()) + ' - ' + escH(d.cuThe) + '</strong><span>' + escH(d.giaNiemYet) + ' · Hẹn ' + escH(d.thoiGianHen || "N/A") + '</span></div>' +
-          (d.daNhan ? '<button type="button" onclick="moChatChoDon(\'' + id + '\')">💬 Mở chat</button>' : '') + '</div>' + veNhanhTienTrinh(d) + '</div>';
+        return '<div class="jb-card"><div class="jb-head"><div><strong>' + escH((d.mangDichVu || "").toUpperCase()) + ' - ' + escH(d.cuThe) + '</strong><span>' + escH(d.giaNiemYet) + ' · Hẹn ' + escH(d.thoiGianHen || "N/A") + (d.staffChiDinhTen ? ' · Đích danh ' + escH(d.staffChiDinhTen) : '') + '</span></div>' +
+          (d.daNhan ? '<button type="button" onclick="moChatChoDon(\'' + id + '\')">💬 Mở chat</button>' : '') + (!d.khachHoanThanh && !d.staffHoanThanh ? '<button type="button" class="btn-secondary" onclick="huyDonKhach(\'' + id + '\')">Hủy đơn</button>' : '') + '</div>' + veNhanhTienTrinh(d) + '</div>';
       }).join("");
     }
     function theoDoiCacDonCuaKhach() {
@@ -665,7 +686,7 @@
             cardHTML += `
               <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
                 <span style="color:#16a34a; font-size:11.5px; font-weight:bold;">✔️ Hoàn tất (${don.staffNhan || "🌸"})</span>
-                ${nutXoaHTML}
+                <span style="display:flex;gap:6px;align-items:center"><a class="btn btn-secondary" href="order.html?lai=${orderId}" style="min-height:26px !important;padding:2px 10px !important;font-size:12px !important">Đặt lại</a>${nutXoaHTML}</span>
               </div>
             </div>`;
             boxDone.innerHTML += cardHTML;
@@ -710,13 +731,56 @@
       document.getElementById("badgeDoneCount").innerText = dCards;
     }
 
-    function khachHuyDonDangCho(orderId) {
-      if (confirm("Bạn có chắc chắn muốn hủy đơn đặt này không?")) {
-        db.ref('donHangSky/' + orderId).remove().then(function() {
-          xoaDonKhoiMayKhach(orderId);
-          alert("Đã hủy đơn thành công!");
-        });
-      }
+    function tenKey(t) { return String(t || "").trim().toLowerCase().replace(/[.$#\[\]\/\s]+/g, "_") || "khach"; }
+    function huyDonKhach(id) {
+      db.ref('donHangSky/' + id).once('value').then(function(s) {
+        var don = s.val(); if (!don) return;
+        if (don.thanhToan === "Tien_VND" && don.daThanhToanFull) { alert("Đơn đã thanh toán nên không thể tự hủy. Hãy bấm Báo cáo trong khung chat hoặc liên hệ admin để được hỗ trợ."); return; }
+        var muon = !!don.daNhan, ov = document.createElement("div"); ov.className = "modal-overlay"; ov.style.display = "flex";
+        ov.innerHTML = '<div class="modal-content"><h3>Hủy đơn này?</h3><p class="hint" id="huyNote"></p><label for="huyLyDo">Lý do</label><select id="huyLyDo"><option>Đổi ý</option><option>Đặt nhầm dịch vụ</option><option>Chờ lâu quá</option><option>Cần đổi giờ hẹn</option><option>Lý do khác</option></select><label for="huyGhiChu">Ghi chú (không bắt buộc)</label><textarea id="huyGhiChu" rows="2"></textarea><div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="btn-secondary" style="flex:1" id="huyGiu">Giữ đơn</button><button type="button" style="flex:1;background:var(--bad)!important" id="huyOk">Xác nhận hủy</button></div></div>';
+        document.body.appendChild(ov);
+        document.getElementById("huyNote").textContent = muon ? "Staff đã nhận đơn nên đây là hủy muộn và sẽ được ghi nhận. Từ 3 lần hủy muộn trong 30 ngày, admin có thể hạn chế đặt đơn." : "Chưa có staff nhận nên bạn hủy miễn phí, không ảnh hưởng gì.";
+        document.getElementById("huyGiu").onclick = function() { ov.remove(); };
+        document.getElementById("huyOk").onclick = function() {
+          var key = tenKey(don.tenKhach), now = Date.now();
+          db.ref('lichSuHuy').push({ key: key, ten: don.tenKhach || "", mang: don.mangDichVu || "", cuThe: don.cuThe || "", lyDo: document.getElementById("huyLyDo").value, ghiChu: document.getElementById("huyGhiChu").value.trim(), muon: muon, staff: don.staffNhan || null, thoiGian: now });
+          db.ref('thongKeHuy/' + key).transaction(function(c) {
+            c = c || { muon: 0, som: 0, muonLan: [] }; c.ten = don.tenKhach || ""; c.lanCuoi = now;
+            if (muon) { c.muon = (c.muon || 0) + 1; var a = Object.keys(c.muonLan || {}).map(function(k) { return c.muonLan[k]; }); a.push(now); c.muonLan = a.slice(-10); }
+            else c.som = (c.som || 0) + 1;
+            return c;
+          });
+          if (activeChatOrderId === id) dongChatKhach();
+          db.ref('donHangSky/' + id).remove().then(function() { db.ref('phongChat/' + id).remove(); xoaDonKhoiMayKhach(id); ov.remove(); alert("Đã hủy đơn."); });
+        };
+      });
+    }
+    function khachHuyDonDangCho(orderId) { huyDonKhach(orderId); }
+    var BAC = [[0, "Tân binh"], [3, "Đồng hành"], [10, "Thân thiết"], [25, "Tri kỷ"]];
+    function taiHoSo() {
+      var em = document.getElementById("hsEmail"), box = document.getElementById("hsInfo");
+      if (!em.value) em.value = localStorage.getItem("sky_email") || "";
+      var e = em.value.trim().toLowerCase(); if (!e) { box.innerHTML = ""; return; }
+      localStorage.setItem("sky_email", e);
+      db.ref("thanhVienSky/" + e.replace(/\./g, "_")).once("value").then(function(s) {
+        var m = s.val();
+        if (!m) { box.innerHTML = '<p class="empty-note">Chưa có hồ sơ cho Gmail này. Hồ sơ được tạo sau đơn hoàn tất đầu tiên.</p>'; return; }
+        var n = m.soDonDaDat || 0, i = 0; BAC.forEach(function(b, k) { if (n >= b[0]) i = k; });
+        var nx = BAC[i + 1], pct = nx ? Math.round((n - BAC[i][0]) / (nx[0] - BAC[i][0]) * 100) : 100, u = "Chưa có ưu đãi riêng";
+        if (m.uuDaiRieng && !m.uuDaiRieng.daDung && m.uuDaiRieng.giaTri > 0) u = m.uuDaiRieng.loai === "tim" ? "Giảm " + m.uuDaiRieng.giaTri + " Tim" : "Giảm " + Number(m.uuDaiRieng.giaTri).toLocaleString("vi-VN") + "đ";
+        box.innerHTML = '<div class="hs-tier"><strong>' + BAC[i][1] + '</strong><span>' + n + ' đơn hoàn tất</span></div><div class="hs-bar"><i style="width:' + pct + '%"></i></div><p class="hint">' + (nx ? "Còn " + (nx[0] - n) + " đơn để lên hạng " + nx[1] : "Bạn đang ở hạng cao nhất") + '</p><p>🎁 Ưu đãi riêng: <strong>' + u + '</strong></p>';
+      });
+    }
+    function veLichSu() {
+      var box = document.getElementById("hsLichSu"), ids = myOrderIds.slice();
+      if (!ids.length) { box.innerHTML = '<p class="empty-note">Chưa có đơn nào trên thiết bị này.</p>'; return; }
+      Promise.all(ids.map(function(id) { return db.ref("donHangSky/" + id).once("value").then(function(s) { var v = s.val(); if (v) v._id = id; return v; }); })).then(function(a) {
+        a = a.filter(Boolean).sort(function(x, y) { return (y.thoiGianTao || 0) - (x.thoiGianTao || 0); });
+        box.innerHTML = a.length ? a.map(function(v) {
+          var xong = v.trangThai === "hoan_thanh";
+          return '<div class="hs-row"><div><strong>' + escH((v.mangDichVu || "").toUpperCase()) + ' - ' + escH(v.cuThe) + '</strong><span>' + new Date(v.thoiGianTao || 0).toLocaleDateString("vi-VN") + ' · ' + escH(v.giaNiemYet) + '</span></div><span class="ov-tag">' + (xong ? "Hoàn tất" : "Đang xử lý") + '</span>' + (xong ? '<a class="btn btn-secondary" href="order.html?lai=' + encodeURIComponent(v._id) + '">Đặt lại</a>' : '') + '</div>';
+        }).join("") : '<p class="empty-note">Chưa có đơn nào.</p>';
+      });
     }
 
     function xoaDonKhoiMayKhach(orderId) {
@@ -1150,7 +1214,7 @@
           var chips = (st.kyNang || []).map(function (m) { return '<span class="chip-svc svc-' + escH(m) + '">' + (LB[m] || escH(m)) + '</span>'; }).join("");
           box.innerHTML += '<div class="lobby-section staff-card"><div class="staff-av">' + escH(st.icon || "🌸") + '</div><strong style="font-size:16px">' + escH(st.ten) + '</strong><div>' + chips + '</div>' +
             '<span class="st-badge ' + (busy ? "busy" : "ready") + '">' + (busy ? "Đang bận" : "Sẵn sàng") + '</span>' +
-            '<div class="st-meta"><span>⭐ ' + (nf ? (tong / nf).toFixed(1) + " (" + nf + ")" : "Chưa có đánh giá") + '</span><span>📦 ' + done + ' đơn</span></div></div>';
+            '<div class="st-meta"><span>⭐ ' + (nf ? (tong / nf).toFixed(1) + " (" + nf + ")" : "Chưa có đánh giá") + '</span><span>📦 ' + done + ' đơn</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="order.html?staff=' + encodeURIComponent(st.icon || "") + '">Đặt cùng ' + escH(st.ten) + '</a></div>';
         });
       }
       db.ref('danhSachStaff').on('value', function (s) { S = s.val() || {}; ve(); });

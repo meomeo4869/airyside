@@ -40,6 +40,9 @@
         <select id="cuThe" required>
           <option value="none">Chọn loại dịch vụ trước</option>
         </select>
+        <label for="staffChiDinh">Chọn staff (không bắt buộc)</label>
+        <select id="staffChiDinh"><option value="">Bất kỳ staff (nhanh nhất)</option></select>
+        <p class="hint">Chọn đích danh thì đơn gửi riêng cho staff đó. Sau 15 phút chưa nhận, đơn tự mở cho các staff cùng mảng.</p>
       </fieldset>
 
       <fieldset class="group" style="border:1px solid var(--line)">
@@ -67,6 +70,7 @@
       <h3 id="invTitle">Hóa đơn đặt dịch vụ</h3>
       <p class="hint" style="margin-bottom:12px">Kiểm tra lại chi phí trước khi xác nhận.</p>
       <div class="invoice-row"><span>Dịch vụ</span><strong id="invTenDichVu">-</strong></div>
+      <div class="invoice-row"><span>Staff</span><strong id="invStaff">Bất kỳ staff</strong></div>
       <div class="invoice-row"><span>Phí dịch vụ</span><strong id="invPhiDichVu">-</strong></div>
       <div class="invoice-row"><span>Ưu đãi</span><strong id="invGiamGia" style="color:var(--warn)">0đ</strong></div>
       <div class="invoice-row total"><span>Tổng thanh toán</span><strong id="invTongTien">-</strong></div>
@@ -100,6 +104,47 @@
     var luatHoaDonText = "";
     var giamGiaTuEmail = 0;
     var donHangTamThoi = null;
+    var staffList = {}, staffTruoc = new URLSearchParams(location.search).get("staff") || "";
+    db.ref('danhSachStaff').on('value', function(s) { staffList = s.val() || {}; capNhatStaffTheoMang(); ganStaffTruoc(); });
+    function capNhatStaffTheoMang() {
+      var mang = document.getElementById("mangDichVu").value, sel = document.getElementById("staffChiDinh"), cur = sel.value;
+      sel.innerHTML = '<option value="">Bất kỳ staff (nhanh nhất)</option>';
+      Object.keys(staffList).forEach(function(k) {
+        var st = staffList[k];
+        if (!st.icon || (mang !== "chua_chon" && (st.kyNang || []).indexOf(mang) === -1)) return;
+        var o = document.createElement("option"); o.value = st.icon; o.setAttribute("data-ten", st.ten || "");
+        o.textContent = (st.ten || "Staff") + " (" + (st.kyNang || []).join(", ") + ")"; sel.appendChild(o);
+      });
+      if (cur) sel.value = cur;
+    }
+    function ganStaffTruoc() {
+      if (!staffTruoc) return;
+      var k = Object.keys(staffList).filter(function(x) { return staffList[x].icon === staffTruoc; })[0]; if (!k) return;
+      var selM = document.getElementById("mangDichVu"), mk = (staffList[k].kyNang || [])[0];
+      if (selM.value === "chua_chon" && mk && treeDataStore[mk]) { selM.value = mk; capNhatGoiCuTheTheoMang(); }
+      capNhatStaffTheoMang(); var s = document.getElementById("staffChiDinh"); s.value = staffTruoc;
+      if (s.value === staffTruoc) staffTruoc = "";
+    }
+    var laiId = new URLSearchParams(location.search).get("lai") || "", laiData = null;
+    if (laiId) db.ref('donHangSky/' + laiId).once('value').then(function(s) { laiData = s.val(); ganDonLai(); });
+    function ganDonLai() {
+      if (!laiData || !treeDataStore[laiData.mangDichVu]) return;
+      document.getElementById("mangDichVu").value = laiData.mangDichVu; capNhatGoiCuTheTheoMang();
+      var sel = document.getElementById("cuThe");
+      [].some.call(sel.options, function(o) { if (o.value === laiData.cuThe) { sel.value = o.value; return true; } });
+      if (laiData.thanhToan) document.getElementById("phuongThucTT").value = laiData.thanhToan;
+      if (laiData.staffNhan) { staffTruoc = laiData.staffNhan; ganStaffTruoc(); }
+      var m = document.getElementById("msgEmailStatus"); m.style.display = "block"; m.textContent = "Đã điền sẵn từ đơn cũ. Bạn chỉ cần chọn giờ hẹn mới.";
+      laiData = null;
+    }
+    window.addEventListener("load", function() {
+      try {
+        var pn = document.getElementById("playerName"), pe = document.getElementById("playerEmail");
+        if (!pn.value) pn.value = localStorage.getItem("sky_name") || "";
+        if (!pe.value && localStorage.getItem("sky_email")) { pe.value = localStorage.getItem("sky_email"); kiemTraUuDaiEmail(); }
+      } catch (e) {}
+    });
+    function tenStaffChon() { var s = document.getElementById("staffChiDinh"); return s.value ? s.selectedOptions[0].getAttribute("data-ten") : null; }
 
     // 1. Tải bảng giá động từ nhánh cây cayBangGia
     db.ref('cayBangGia').on('value', function(snapshot) {
@@ -130,10 +175,13 @@
           selMang.innerHTML += `<option value="${mKey}">${mangLabels[mKey] || mKey.toUpperCase()}</option>`;
         }
       });
+      ganStaffTruoc();
+      ganDonLai();
     });
 
     // 2. Tự động đổi danh sách gói cụ thể theo mảng được chọn
     function capNhatGoiCuTheTheoMang() {
+      capNhatStaffTheoMang();
       var mang = document.getElementById("mangDichVu").value;
       var selCuThe = document.getElementById("cuThe");
       selCuThe.innerHTML = "";
@@ -196,6 +244,7 @@
       var pttt = document.getElementById("phuongThucTT").value;
       var yc = document.getElementById("yeuCau").value.trim();
 
+      try { if (tenKhach) localStorage.setItem("sky_name", tenKhach); if (rawEmail) localStorage.setItem("sky_email", rawEmail); } catch (e) {}
       if (!tenKhach) { alert("Vui lòng nhập tên của bạn."); return; }
       if (mang === "chua_chon" || cuThe === "none" || !thoiGian) {
         alert("Vui lòng chọn mảng dịch vụ, gói cụ thể và giờ hẹn.");
@@ -244,10 +293,13 @@
         yeuCau: yc || "Không có yêu cầu đặc biệt",
         daNhan: false,
         trangThai: "dang_cho",
-        thoiGianTao: Date.now()
+        thoiGianTao: Date.now(),
+        staffChiDinh: document.getElementById("staffChiDinh").value || null,
+        staffChiDinhTen: tenStaffChon()
       };
 
       document.getElementById("invTenDichVu").innerText = `${mang.toUpperCase()} - ${cuThe}`;
+      document.getElementById("invStaff").innerText = tenStaffChon() || "Bất kỳ staff";
       document.getElementById("invPhiDichVu").innerText = phiDichVuHienThi;
       document.getElementById("invGiamGia").innerText = giamGiaHienThi;
       document.getElementById("invTongTien").innerText = tongTienHienThi;
@@ -261,6 +313,15 @@
     }
 
     function xacNhanLuuDon() {
+      if (!donHangTamThoi) return;
+      var ten = String(donHangTamThoi.tenKhach || "").trim().toLowerCase(), tk = ten.replace(/[.$#\[\]\/\s]+/g, "_");
+      db.ref('blackListKhach').once('value').then(function(s) {
+        var bl = s.val() || {};
+        if (Object.keys(bl).some(function(k) { return k.toLowerCase() === ten || k === tk; })) { alert("Tài khoản của bạn đang bị hạn chế đặt đơn. Vui lòng liên hệ admin để được hỗ trợ."); return; }
+        luuDonThat();
+      });
+    }
+    function luuDonThat() {
       if (!donHangTamThoi) return;
       var btn = document.getElementById("btnXacNhanOrder");
       btn.disabled = true;
