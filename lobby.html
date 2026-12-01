@@ -385,7 +385,7 @@
               var giaTimHTML = it.giaTim ? `<strong class="chip-tim">💖 ${it.giaTim}</strong>` : "";
 
               itemsHTML += `
-                <div class="bento-item-row" onclick='moPopupDatDon("${it.mang}", "${it.goi}", "${it.gia}", "${it.giaTim}")' title="Bấm đặt gói này">
+                <div class="bento-item-row" onclick='datGoi("${it.mang}", "${it.goi}")' title="Bấm đặt gói này">
                   <span style="font-weight:600;">${it.goi}</span>
                   <div style="display:flex; gap:6px;">${giaTienHTML} ${giaTimHTML}</div>
                 </div>
@@ -415,6 +415,7 @@
     // 2. Popup Đặt đơn & Menu cuộn chọn Voucher
     var popItemDangChon = null;
 
+    function datGoi(mang, goi) { location.href = "order.html?mang=" + encodeURIComponent(mang) + "&goi=" + encodeURIComponent(goi); }
     function moPopupDatDon(mang, goi, gia, giaTim) {
       popItemDangChon = { mang: mang, goi: goi, gia: gia, giaTim: giaTim };
       var subGia = [];

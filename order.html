@@ -25,7 +25,7 @@
         <label for="playerName">Tên trong game hoặc tên gọi</label>
         <input type="text" id="playerName" placeholder="Ví dụ: Mây" autocomplete="nickname" required>
         <label for="playerEmail">Gmail (không bắt buộc)</label>
-        <input type="email" id="playerEmail" placeholder="skylove@gmail.com" autocomplete="email" onblur="kiemTraUuDaiEmail()">
+        <input type="email" id="playerEmail" placeholder="skylove@gmail.com" autocomplete="email" onblur="kiemTraUuDaiEmail(); taiVoucher()">
         <div id="msgEmailStatus" class="status-msg" style="display:none"></div>
         <p class="hint">Nhập Gmail để tích điểm và nhận ưu đãi dành cho hội viên.</p>
       </fieldset>
@@ -37,7 +37,7 @@
           <option value="chua_chon">Đang tải bảng giá...</option>
         </select>
         <label for="cuThe">Gói cụ thể</label>
-        <select id="cuThe" required>
+        <select id="cuThe" required onchange="capNhatPTTT()">
           <option value="none">Chọn loại dịch vụ trước</option>
         </select>
         <label for="staffChiDinh">Chọn staff (không bắt buộc)</label>
@@ -50,17 +50,37 @@
         <label for="thoiGianBatDau">Ngày và giờ bắt đầu</label>
         <input type="datetime-local" id="thoiGianBatDau" required>
         <label for="phuongThucTT">Hình thức thanh toán</label>
-        <select id="phuongThucTT">
-          <option value="Tien_VND">Tiền mặt (ngân hàng hoặc Momo)</option>
-          <option value="Tim_Sky">Tim Sky</option>
+        <select id="phuongThucTT" onchange="taiVoucher()">
+          <option value="Tien_VND">Tiền mặt (chuyển khoản)</option>
         </select>
+        <label for="selVoucher">Mã giảm giá</label>
+        <select id="selVoucher"><option value="none">Không dùng mã</option></select>
+        <p class="hint">Nhập Gmail ở trên để thấy mã riêng của bạn. Mã chỉ áp dụng đúng loại tiền hoặc Tim bạn chọn.</p>
         <label for="yeuCau">Ghi chú cho staff (không bắt buộc)</label>
         <textarea id="yeuCau" rows="3" placeholder="Ví dụ: muốn chơi vào buổi tối, cần staff nói chuyện nhẹ nhàng"></textarea>
       </fieldset>
 
+      <section class="invoice-card" id="hoaDonAo" aria-label="Hóa đơn tạm tính">
+        <header class="hd-head"><div><strong>SKY SERVICE</strong><span>Phiếu dịch vụ</span></div><div class="hd-title"><b>HÓA ĐƠN</b><span>Tạm tính · <span id="hdNgay"></span></span></div></header>
+        <div class="hd-info">
+          <div><small>Khách hàng</small><span id="hdKhach"></span></div>
+          <div><small>Staff</small><span id="hdStaff"></span></div>
+          <div><small>Hình thức thanh toán</small><span id="hdPT"></span></div>
+        </div>
+        <table class="hd-table">
+          <thead><tr><th>Mục</th><th>Thời gian</th><th>Thành tiền</th></tr></thead>
+          <tbody>
+            <tr><td><strong id="hdDichVu"></strong><small>Yêu cầu: <span id="hdYeuCau"></span></small></td><td id="hdThoiGian"></td><td id="hdGoc"></td></tr>
+            <tr><td colspan="2">Mã giảm giá: <span id="hdVoucher"></span></td><td id="hdGiam"></td></tr>
+          </tbody>
+        </table>
+        <div class="hd-total"><span>Khách thanh toán</span><strong id="hdTong">-</strong></div>
+        <div class="hd-pay"><h4>Thông tin thanh toán</h4><div id="hdThanhToan"></div></div>
+      </section>
+
       <div class="action-bar">
         <button type="button" class="btn-secondary" onclick="window.location.href='lobby.html'">Về sảnh</button>
-        <button type="button" class="btn-gold" onclick="kiemTraVaHienHoaDon()">Kiểm tra hóa đơn</button>
+        <button type="button" class="btn-gold" onclick="kiemTraVaHienHoaDon()">Xác nhận đặt đơn</button>
       </div>
     </form>
   </div>
@@ -125,16 +145,80 @@
       capNhatStaffTheoMang(); var s = document.getElementById("staffChiDinh"); s.value = staffTruoc;
       if (s.value === staffTruoc) staffTruoc = "";
     }
+    function eid(i) { return document.getElementById(i); }
+    var ttAdmin = {}, voucherOpts = [], voucherDangDung = null;
+    db.ref('caiDatThanhToan').on('value', function(s) { ttAdmin = s.val() || {}; veHoaDonAo(); });
+    function layGia() {
+      var sel = eid("cuThe"), o = sel.options[sel.selectedIndex], pt = eid("phuongThucTT").value;
+      if (!o || sel.value === "none") return null;
+      var vs = eid("selVoucher").value, v = voucherOpts.filter(function(x) { return x.id === vs; })[0] || null, m = v ? v.giaTri : 0;
+      if (pt === "Tim_Sky") {
+        var t = parseInt(o.getAttribute("data-tim")) || 2, tong = Math.max(0, t - m);
+        return { tim: true, goc: t, tong: tong, v: v, txtGoc: t + " Tim", txtGiam: "-" + Math.min(t, m) + " Tim", txtTong: tong + " Tim" };
+      }
+      var raw = o.getAttribute("data-gia") || "", cs = raw.toLowerCase().replace(/[^0-9k]/g, ""), p = cs.indexOf("k") > -1 ? parseFloat(cs.replace("k", "")) * 1000 : (parseFloat(cs) || 0), tg = Math.max(0, p - m);
+      return { tim: false, goc: p, tong: tg, v: v, txtGoc: p > 0 ? p.toLocaleString("vi-VN") + "đ" : (raw || "Liên hệ"), txtGiam: "-" + Math.min(p, m).toLocaleString("vi-VN") + "đ", txtTong: p > 0 ? tg.toLocaleString("vi-VN") + "đ" : (raw || "Liên hệ") };
+    }
+    function capNhatPTTT() {
+      var sel = eid("cuThe"), o = sel.options[sel.selectedIndex], pt = eid("phuongThucTT"), cur = pt.value, h = "";
+      if (o && sel.value !== "none") {
+        if (o.getAttribute("data-gia")) h += '<option value="Tien_VND">Tiền mặt (chuyển khoản)</option>';
+        if (o.getAttribute("data-tim")) h += '<option value="Tim_Sky">Tim Sky</option>';
+      }
+      pt.innerHTML = h || '<option value="Tien_VND">Tiền mặt (chuyển khoản)</option>';
+      if (cur && pt.querySelector('option[value="' + cur + '"]')) pt.value = cur;
+      taiVoucher();
+    }
+    function taiVoucher() {
+      var loai = eid("phuongThucTT").value === "Tim_Sky" ? "tim" : "tien", e = eid("playerEmail").value.trim().toLowerCase(), sel = eid("selVoucher"), cur = sel.value;
+      Promise.all([db.ref('voucherToanServer').once('value'), e ? db.ref('thanhVienSky/' + e.replace(/\./g, "_")).once('value') : Promise.resolve({ val: function() { return null; } })]).then(function(r) {
+        var vs = r[0].val(), mem = r[1].val(), ds = [];
+        if (vs && vs.dangBat && vs.loai === loai && vs.giaTri > 0) ds.push({ id: "server", ten: vs.ten || "Voucher toàn server", loai: vs.loai, giaTri: vs.giaTri });
+        if (mem && mem.uuDaiRieng && !mem.uuDaiRieng.daDung && mem.uuDaiRieng.giaTri > 0 && mem.uuDaiRieng.loai === loai) ds.push({ id: "user", ten: "Voucher riêng của bạn", loai: loai, giaTri: mem.uuDaiRieng.giaTri });
+        voucherOpts = ds; sel.innerHTML = "";
+        var n0 = document.createElement("option"); n0.value = "none"; n0.textContent = "Không dùng mã"; sel.appendChild(n0);
+        ds.forEach(function(v) { var o = document.createElement("option"); o.value = v.id; o.textContent = v.ten + " (giảm " + (loai === "tim" ? v.giaTri + " Tim" : v.giaTri.toLocaleString("vi-VN") + "đ") + ")"; sel.appendChild(o); });
+        if (cur && sel.querySelector('option[value="' + cur + '"]')) sel.value = cur;
+        veHoaDonAo();
+      });
+    }
+    function veHoaDonAo() {
+      var g = layGia(), pt = eid("phuongThucTT").value, dt = eid("thoiGianBatDau").value, ten = eid("playerName").value.trim(), mail = eid("playerEmail").value.trim();
+      eid("hdNgay").textContent = new Date().toLocaleDateString("vi-VN");
+      eid("hdKhach").textContent = (ten || "Chưa nhập tên") + (mail ? " · " + mail : "");
+      eid("hdDichVu").textContent = g ? eid("mangDichVu").value.toUpperCase() + " - " + eid("cuThe").value : "Chưa chọn dịch vụ";
+      eid("hdThoiGian").textContent = dt ? new Date(dt).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" }) : "Chưa chọn giờ";
+      eid("hdYeuCau").textContent = eid("yeuCau").value.trim() || "Không có";
+      eid("hdStaff").textContent = tenStaffChon() || "Bất kỳ staff";
+      eid("hdPT").textContent = pt === "Tim_Sky" ? "Tim Sky" : "Tiền mặt (chuyển khoản)";
+      eid("hdGoc").textContent = g ? g.txtGoc : "-"; eid("hdGiam").textContent = g ? g.txtGiam : "-";
+      eid("hdVoucher").textContent = g && g.v ? g.v.ten : "Không dùng mã"; eid("hdTong").textContent = g ? g.txtTong : "-";
+      var box = eid("hdThanhToan"), p = document.createElement("p"); box.innerHTML = "";
+      if (!g) p.textContent = "Chọn dịch vụ để xem thông tin thanh toán.";
+      else if (g.goc > 0 && g.tong === 0) p.textContent = "Mã giảm giá đã trừ hết, bạn không cần thanh toán thêm.";
+      else if (g.tim) p.textContent = "Sau khi staff nhận đơn, staff gửi mã kết bạn Sky để bạn tặng " + g.txtTong + " trong game. Tim được xác nhận ngay trong khung chat.";
+      else if (!g.goc) p.textContent = "Giá liên hệ: staff sẽ báo giá cụ thể trong khung chat.";
+      else {
+        if (ttAdmin.anhQR) { var im = document.createElement("img"); im.src = ttAdmin.anhQR; im.alt = "Mã QR thanh toán"; im.className = "hd-qr"; box.appendChild(im); }
+        p.textContent = ((ttAdmin.nganHang || ttAdmin.stk) ? "Ngân hàng: " + (ttAdmin.nganHang || "-") + " · STK: " + (ttAdmin.stk || "-") + ". " : "Admin chưa cập nhật thông tin thanh toán. ") + "Nội dung chuyển khoản: " + (ten || "tên của bạn") + ". Bạn có thể chuyển ngay hoặc sau khi staff nhận đơn, admin sẽ xác nhận khi nhận được tiền.";
+      }
+      box.appendChild(p);
+    }
+    ["input", "change"].forEach(function(ev) { eid("formKhach").addEventListener(ev, veHoaDonAo); });
+    window.addEventListener("load", veHoaDonAo);
     var laiId = new URLSearchParams(location.search).get("lai") || "", laiData = null;
+    var qs = new URLSearchParams(location.search);
+    if (!laiId && qs.get("mang") && qs.get("goi")) laiData = { mangDichVu: qs.get("mang"), cuThe: qs.get("goi"), moi: true };
     if (laiId) db.ref('donHangSky/' + laiId).once('value').then(function(s) { laiData = s.val(); ganDonLai(); });
     function ganDonLai() {
       if (!laiData || !treeDataStore[laiData.mangDichVu]) return;
       document.getElementById("mangDichVu").value = laiData.mangDichVu; capNhatGoiCuTheTheoMang();
       var sel = document.getElementById("cuThe");
       [].some.call(sel.options, function(o) { if (o.value === laiData.cuThe) { sel.value = o.value; return true; } });
-      if (laiData.thanhToan) document.getElementById("phuongThucTT").value = laiData.thanhToan;
+      capNhatPTTT();
+      if (laiData.thanhToan && eid("phuongThucTT").querySelector('option[value="' + laiData.thanhToan + '"]')) { eid("phuongThucTT").value = laiData.thanhToan; taiVoucher(); }
       if (laiData.staffNhan) { staffTruoc = laiData.staffNhan; ganStaffTruoc(); }
-      var m = document.getElementById("msgEmailStatus"); m.style.display = "block"; m.textContent = "Đã điền sẵn từ đơn cũ. Bạn chỉ cần chọn giờ hẹn mới.";
+      var m = document.getElementById("msgEmailStatus"); m.style.display = "block"; m.textContent = laiData.moi ? "Đã chọn sẵn gói bạn bấm. Hãy chọn giờ hẹn rồi xác nhận." : "Đã điền sẵn từ đơn cũ. Bạn chỉ cần chọn giờ hẹn mới.";
       laiData = null;
     }
     window.addEventListener("load", function() {
@@ -160,7 +244,8 @@
             id: k,
             nhom: it.nhom,
             goi: it.goi,
-            gia: it.gia
+            gia: it.gia || "",
+            giaTim: it.giaTim || ""
           });
         }
       });
@@ -193,7 +278,9 @@
 
       selCuThe.innerHTML = `<option value="none">-- Chọn gói dịch vụ cụ thể --</option>`;
       treeDataStore[mang].forEach(function(item) {
-        selCuThe.innerHTML += `<option value="${item.goi}" data-gia="${item.gia}">${item.nhom} - ${item.goi} (${item.gia})</option>`;
+        var tim = String(item.giaTim || "").replace(/[^0-9]/g, ""), parts = [];
+        if (item.gia) parts.push(item.gia); if (tim) parts.push(tim + " Tim");
+        selCuThe.innerHTML += `<option value="${item.goi}" data-gia="${item.gia || ""}" data-tim="${tim}">${item.nhom} - ${item.goi} (${parts.join(" | ") || "Liên hệ"})</option>`;
       });
     }
 
@@ -254,28 +341,10 @@
       var dt = new Date(thoiGian);
       var tgDinhDang = `${dt.getHours().toString().padStart(2, '0')}:${dt.getMinutes().toString().padStart(2, '0')} ngày ${dt.getDate().toString().padStart(2, '0')}/${(dt.getMonth()+1).toString().padStart(2, '0')}/${dt.getFullYear()}`;
 
-      var optChon = selCuThe.options[selCuThe.selectedIndex];
-      var giaNiemYet = optChon ? (optChon.getAttribute("data-gia") || "Liên hệ") : "Liên hệ";
-
-      var phiDichVuHienThi = giaNiemYet;
-      var giamGiaHienThi = giamGiaTuEmail > 0 ? (giamGiaTuEmail.toLocaleString('vi-VN') + "đ") : "0đ";
-      var tongTienHienThi = giaNiemYet;
-
-      if (pttt === "Tien_VND") {
-        var chuoiSo = giaNiemYet.toLowerCase().replace(/[^0-9k]/g, '');
-        var phiSo = 0;
-        if (chuoiSo.includes('k')) {
-          phiSo = parseFloat(chuoiSo.replace('k', '')) * 1000;
-        } else {
-          phiSo = parseFloat(chuoiSo) || 0;
-        }
-
-        if (phiSo > 0) {
-          var tongSo = Math.max(0, phiSo - giamGiaTuEmail);
-          phiDichVuHienThi = phiSo.toLocaleString('vi-VN') + "đ";
-          tongTienHienThi = tongSo.toLocaleString('vi-VN') + "đ";
-        }
-      }
+      var g = layGia(); if (!g) { alert("Vui lòng chọn gói dịch vụ."); return; }
+      var phiDichVuHienThi = g.txtGoc, giamGiaHienThi = g.txtGiam, tongTienHienThi = g.txtTong;
+      var daXong = g.goc > 0 && g.tong === 0;
+      voucherDangDung = g.v ? { v: g.v, g: g } : null;
 
       donHangTamThoi = {
         tenKhach: tenKhach,
@@ -289,10 +358,13 @@
         phiGoc: phiDichVuHienThi,
         giamGia: giamGiaHienThi,
         giaNiemYet: tongTienHienThi,
-        daThanhToanFull: (pttt === "Tim_Sky"),
+        maGiam: g.v ? g.v.ten : null,
+        daThanhToanFull: daXong,
         yeuCau: yc || "Không có yêu cầu đặc biệt",
         daNhan: false,
         trangThai: "dang_cho",
+        timDaNhan: (g.tim && daXong) ? g.goc : 0,
+        daHoanTatTim: (g.tim && daXong),
         thoiGianTao: Date.now(),
         staffChiDinh: document.getElementById("staffChiDinh").value || null,
         staffChiDinhTen: tenStaffChon()
@@ -329,6 +401,10 @@
 
       var newOrderRef = db.ref('donHangSky').push();
       newOrderRef.set(donHangTamThoi).then(function() {
+        if (voucherDangDung && voucherDangDung.v.id === "user" && donHangTamThoi.emailKey) {
+          var du = Math.max(0, voucherDangDung.v.giaTri - voucherDangDung.g.goc);
+          db.ref('thanhVienSky/' + donHangTamThoi.emailKey + '/uuDaiRieng').update(du > 0 ? { giaTri: du, daDung: false } : { giaTri: 0, daDung: true });
+        }
         var myOrders = JSON.parse(localStorage.getItem("myOrderIdsList") || "[]");
         myOrders.push(newOrderRef.key);
         localStorage.setItem("myOrderIdsList", JSON.stringify(myOrders));
