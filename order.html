@@ -10,7 +10,6 @@
 </head>
 <body>
   <div class="shell">
-    <a class="back-link" href="lobby.html">← Về sảnh</a>
     <header class="page-head">
       <h1>Đặt dịch vụ</h1>
       <p>Điền thông tin, kiểm tra hóa đơn rồi xác nhận. Staff sẽ nhận đơn và chat với bạn ngay trong sảnh.</p>
@@ -76,11 +75,12 @@
         </table>
         <div class="hd-total"><span>Khách thanh toán</span><strong id="hdTong">-</strong></div>
         <div class="hd-pay"><h4>Thông tin thanh toán</h4><div id="hdThanhToan"></div></div>
+        <div class="hd-rules"><strong>Lưu ý khi đặt dịch vụ</strong><div id="hdLuat" style="white-space:pre-line"></div></div>
       </section>
 
       <div class="action-bar">
         <button type="button" class="btn-secondary" onclick="window.location.href='lobby.html'">Về sảnh</button>
-        <button type="button" class="btn-gold" onclick="kiemTraVaHienHoaDon()">Xác nhận đặt đơn</button>
+        <button type="button" class="btn-gold" id="btnDatDon" onclick="kiemTraVaHienHoaDon()">Xác nhận đặt đơn</button>
       </div>
     </form>
   </div>
@@ -174,7 +174,7 @@
       Promise.all([db.ref('voucherToanServer').once('value'), e ? db.ref('thanhVienSky/' + e.replace(/\./g, "_")).once('value') : Promise.resolve({ val: function() { return null; } })]).then(function(r) {
         var vs = r[0].val(), mem = r[1].val(), ds = [];
         if (vs && vs.dangBat && vs.loai === loai && vs.giaTri > 0) ds.push({ id: "server", ten: vs.ten || "Voucher toàn server", loai: vs.loai, giaTri: vs.giaTri });
-        if (mem && mem.uuDaiRieng && !mem.uuDaiRieng.daDung && mem.uuDaiRieng.giaTri > 0 && mem.uuDaiRieng.loai === loai) ds.push({ id: "user", ten: "Voucher riêng của bạn", loai: loai, giaTri: mem.uuDaiRieng.giaTri });
+        if (mem && mem.uuDaiRieng && !mem.uuDaiRieng.daDung && mem.uuDaiRieng.giaTri > 0 && (mem.uuDaiRieng.loai === loai || mem.uuDaiRieng.loai === "hang")) ds.push({ id: "user", ten: "Voucher riêng của bạn", loai: loai, goc: mem.uuDaiRieng.loai, vnd: mem.uuDaiRieng.giaTri, giaTri: (mem.uuDaiRieng.loai === "hang" && loai === "tim") ? Math.round(mem.uuDaiRieng.giaTri / 1000 * 3) : mem.uuDaiRieng.giaTri });
         voucherOpts = ds; sel.innerHTML = "";
         var n0 = document.createElement("option"); n0.value = "none"; n0.textContent = "Không dùng mã"; sel.appendChild(n0);
         ds.forEach(function(v) { var o = document.createElement("option"); o.value = v.id; o.textContent = v.ten + " (giảm " + (loai === "tim" ? v.giaTri + " Tim" : v.giaTri.toLocaleString("vi-VN") + "đ") + ")"; sel.appendChild(o); });
@@ -287,6 +287,7 @@
     // 3. Tải điều khoản trên hóa đơn
     db.ref('caiDatPage/luatHoaDon').on('value', function(snap) {
       luatHoaDonText = snap.val() || "• Khách hàng trao đổi thân thiện, lịch sự.\n• Nếu có bất kỳ sự cố gì vui lòng bấm nút Báo Cáo để Admin xử lý.";
+      var lb = document.getElementById("hdLuat"); if (lb) lb.textContent = luatHoaDonText;
     });
 
     // 4. Kiểm tra ưu đãi email
@@ -377,7 +378,7 @@
       document.getElementById("invTongTien").innerText = tongTienHienThi;
       document.getElementById("invNoiDungLuat").innerText = luatHoaDonText;
 
-      document.getElementById("modalHoaDonOrder").style.display = "flex";
+      xacNhanLuuDon();
     }
 
     function dongModalHoaDon() {
@@ -395,15 +396,18 @@
     }
     function luuDonThat() {
       if (!donHangTamThoi) return;
-      var btn = document.getElementById("btnXacNhanOrder");
+      var btn = document.getElementById("btnDatDon");
       btn.disabled = true;
       btn.innerText = "Đang gửi đơn...";
 
       var newOrderRef = db.ref('donHangSky').push();
       newOrderRef.set(donHangTamThoi).then(function() {
-        if (voucherDangDung && voucherDangDung.v.id === "user" && donHangTamThoi.emailKey) {
-          var du = Math.max(0, voucherDangDung.v.giaTri - voucherDangDung.g.goc);
-          db.ref('thanhVienSky/' + donHangTamThoi.emailKey + '/uuDaiRieng').update(du > 0 ? { giaTri: du, daDung: false } : { giaTri: 0, daDung: true });
+        var dh = donHangTamThoi;
+        db.ref('phongChat/' + newOrderRef.key + '/tinNhan').push({ nguoiGui: "Hệ thống", noiDung: "Hóa đơn: " + dh.mangDichVu.toUpperCase() + " - " + dh.cuThe + " | Hẹn " + dh.thoiGianHen + " | Giá " + dh.phiGoc + " | Giảm " + dh.giamGia + " | Khách thanh toán " + dh.giaNiemYet + (dh.thanhToan === "Tim_Sky" ? " (Tim Sky)" : " (Tiền mặt)") + (dh.yeuCau && dh.yeuCau !== "Không có yêu cầu đặc biệt" ? " | Yêu cầu: " + dh.yeuCau : "") });
+        if (voucherDangDung && voucherDangDung.v.id === "user" && dh.emailKey) {
+          var vd = voucherDangDung.v, g0 = voucherDangDung.g, vref = db.ref('thanhVienSky/' + dh.emailKey + '/uuDaiRieng');
+          if (vd.goc === "hang") { var dung = Math.min(vd.giaTri, g0.goc), dungVnd = g0.tim ? dung / 3 * 1000 : dung, con = Math.max(0, vd.vnd - Math.round(dungVnd)); vref.update({ giaTri: con, daDung: con <= 0 }); }
+          else { var du = Math.max(0, vd.giaTri - g0.goc); vref.update(du > 0 ? { giaTri: du, daDung: false } : { giaTri: 0, daDung: true }); }
         }
         var myOrders = JSON.parse(localStorage.getItem("myOrderIdsList") || "[]");
         myOrders.push(newOrderRef.key);
@@ -412,7 +416,7 @@
       }).catch(function(err) {
         alert("Lỗi lưu đơn: " + err.message);
         btn.disabled = false;
-        btn.innerText = "Xác nhận và vào sảnh";
+        btn.innerText = "Xác nhận đặt đơn";
       });
     }
   </script>

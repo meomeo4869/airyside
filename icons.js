@@ -84,3 +84,6 @@
   try { apply(localStorage.getItem('sky_season')); } catch (e) {}
   try { firebase.database().ref('caiDatPage/muaGiaoDien').on('value', function (s) { apply(s.val()); }); } catch (e) {}
 })();
+
+/* Nạp tiện ích báo đơn / tin nhắn nhanh (extras.js) trên mọi trang. */
+(function () { var s = document.createElement('script'); s.src = 'extras.js?v=2'; document.body.appendChild(s); })();

@@ -125,8 +125,9 @@
       <div style="background: rgba(248, 250, 252, 0.85); padding: 16px; border-radius: 14px; border: 1px solid #e2e8f0;">
         <div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 2fr auto; gap: 10px; align-items: flex-end;">
           <div>
-            <label>Ngày Áp Dụng / Ca:</label>
-            <input type="text" id="admLichNgay" placeholder="vd: Hôm nay, Thứ 2 - CN..." style="margin-bottom:0 !important;">
+            <label>Ngày áp dụng:</label>
+            <input type="date" id="admLichNgay" style="margin-bottom:4px !important;">
+            <label style="font-weight:500;margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="admLichLap" style="width:auto;min-height:0;margin:0"> Lặp lại mỗi ngày</label>
           </div>
           <div>
             <label>Giờ Bắt Đầu:</label>
@@ -140,13 +141,14 @@
             <label>Ghi Chú Ca Trực:</label>
             <input type="text" id="admLichGhiChu" placeholder="vd: Nhận full đơn, trực tối..." style="margin-bottom:0 !important;">
           </div>
-          <button type="button" onclick="luuLichHoatDong()" style="background:#f59e0b; color:white; height:38px;">Lưu Lịch ✨</button>
+          <button type="button" onclick="luuLichHoatDong()" style="background:#f59e0b; color:white; height:38px;">Thêm khung giờ</button>
         </div>
 
         <div style="margin-top: 12px; font-size: 13px; color: var(--text-muted);">
           <span>Lịch hiện tại đang hiển thị trên Sảnh:</span>
-          <strong id="hienThiLichLive" style="color:#ea580c;">Đang tải...</strong>
+          <strong id="hienThiLichLive" style="color:#ea580c;white-space:pre-line">Đang tải...</strong>
         </div>
+        <ul id="admDsCa" class="ov-list" style="margin-top:10px"></ul>
       </div>
     </section>
 
@@ -554,18 +556,30 @@
     });
 
     function luuLichHoatDong() {
-      var ng = document.getElementById("admLichNgay").value.trim() || "Hôm nay";
-      var bd = document.getElementById("admLichGioBatDau").value;
-      var kt = document.getElementById("admLichGioKetThuc").value;
-      var gc = document.getElementById("admLichGhiChu").value.trim();
-
+      var lap = document.getElementById("admLichLap").checked, nd = document.getElementById("admLichNgay").value;
+      var bd = document.getElementById("admLichGioBatDau").value, kt = document.getElementById("admLichGioKetThuc").value, gc = document.getElementById("admLichGhiChu").value.trim();
       if (!bd || !kt) { alert("Vui lòng chọn cả Giờ Bắt Đầu và Giờ Kết Thúc!"); return; }
-
-      db.ref('caiDatPage').update({
-        lichPage: `• ${ng}: ${bd} - ${kt}` + (gc ? ` (${gc})` : ""),
-        lichChiTiet: { ngay: ng, gioBatDau: bd, gioKetThuc: kt, ghiChu: gc, capNhatLuc: Date.now() }
-      }).then(function() { alert("Đã cập nhật lịch làm việc thành công!"); });
+      if (!lap && !nd) { alert("Hãy chọn ngày áp dụng hoặc bật Lặp lại mỗi ngày."); return; }
+      db.ref('caiDatPage/lichCa').push({ ngay: lap ? "hangngay" : nd, gioBatDau: bd, gioKetThuc: kt, ghiChu: gc });
+      document.getElementById("admLichGhiChu").value = "";
     }
+    var _lichCa = {}, _tomTatCu = null;
+    function tenNgayLich(n) { return n === "hangngay" ? "Mỗi ngày" : String(n).split("-").reverse().join("/"); }
+    db.ref('caiDatPage/lichCa').on('value', function(s) {
+      _lichCa = s.val() || {};
+      var ul = document.getElementById("admDsCa"), ks = Object.keys(_lichCa).sort(function(a, b) { var x = _lichCa[a], y = _lichCa[b]; return (x.ngay + x.gioBatDau).localeCompare(y.ngay + y.gioBatDau); });
+      ul.innerHTML = ks.length ? "" : "<li>Chưa có khung giờ nào.</li>";
+      ks.forEach(function(k) {
+        var c = _lichCa[k], li = document.createElement("li");
+        li.textContent = tenNgayLich(c.ngay) + ": " + c.gioBatDau + " - " + c.gioKetThuc + (c.ghiChu ? " (" + c.ghiChu + ")" : "") + " ";
+        var b = document.createElement("button"); b.type = "button"; b.className = "btn-xoa"; b.textContent = "Xóa"; b.onclick = function() { db.ref('caiDatPage/lichCa/' + k).remove(); };
+        li.appendChild(b); ul.appendChild(li);
+      });
+      var t = new Date(), iso = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+      var tt = ks.map(function(k) { return _lichCa[k]; }).filter(function(c) { return c.ngay === "hangngay" || c.ngay >= iso; })
+        .map(function(c) { return "• " + tenNgayLich(c.ngay) + ": " + c.gioBatDau + " - " + c.gioKetThuc + (c.ghiChu ? " (" + c.ghiChu + ")" : ""); }).join("\n");
+      if (tt !== _tomTatCu) { _tomTatCu = tt; db.ref('caiDatPage').update({ lichPage: tt, lichChiTiet: null }); }
+    });
 
     function luuToanBoLuatAdmin() {
       db.ref('caiDatPage').update({

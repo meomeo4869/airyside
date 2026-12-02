@@ -134,6 +134,7 @@
         <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="email" id="hsEmail" placeholder="skylove@gmail.com" style="flex:1;min-width:200px;margin:0"><button type="button" onclick="taiHoSo()">Xem hồ sơ</button></div>
         <div id="hsInfo" style="margin-top:14px"></div>
       </div>
+      <div class="lobby-section"><h3 style="margin-top:0">Quyền lợi theo hạng</h3><p class="hint" style="margin:0 0 6px">Mỗi lần lên hạng, hệ thống tự tặng voucher (quy đổi 1.000đ = 3 Tim), dùng được cho Tiền hoặc Tim.</p><div id="hsBac"></div></div>
       <div class="lobby-section"><h3 style="margin-top:0">Lịch sử đơn trên thiết bị này</h3><div id="hsLichSu"></div></div>
     </section>
   </main>
@@ -757,10 +758,22 @@
       });
     }
     function khachHuyDonDangCho(orderId) { huyDonKhach(orderId); }
-    var BAC = [[0, "Tân binh"], [3, "Đồng hành"], [10, "Thân thiết"], [25, "Tri kỷ"]];
+    var BAC = [[0, "Tân binh", 0], [3, "Đồng hành", 3000], [10, "Thân thiết", 6000], [25, "Tri kỷ", 10000]];
+    function veQuaHang(v) { return v.toLocaleString("vi-VN") + "đ (≈ " + Math.round(v / 1000 * 3) + " Tim)"; }
+    function thuongLenHang(ek, n) {
+      var b = BAC.filter(function(x) { return x[0] === n && x[2] > 0; })[0]; if (!b) return;
+      var ref = db.ref("thanhVienSky/" + ek + "/uuDaiRieng");
+      ref.once("value").then(function(s) {
+        var c = s.val(), vnd = b[2];
+        if (c && !c.daDung && c.giaTri > 0) vnd += c.loai === "tim" ? Math.round(c.giaTri / 3 * 1000) : c.giaTri;
+        ref.set({ loai: "hang", giaTri: vnd, daDung: false, lyDo: "Lên hạng " + b[1], thoiGian: Date.now() });
+        alert("Chúc mừng! Bạn đã lên hạng " + b[1] + " và nhận voucher " + veQuaHang(b[2]) + " cho đơn kế tiếp.");
+      });
+    }
     function taiHoSo() {
       var em = document.getElementById("hsEmail"), box = document.getElementById("hsInfo");
       if (!em.value) em.value = localStorage.getItem("sky_email") || "";
+      document.getElementById("hsBac").innerHTML = BAC.map(function(b) { return '<div class="hs-row"><div><strong>' + b[1] + '</strong><span>' + (b[0] ? "Từ " + b[0] + " đơn hoàn tất" : "Khi bắt đầu") + '</span></div><span class="ov-tag">' + (b[2] ? "Quà lên hạng: voucher " + veQuaHang(b[2]) : "Chưa có quà") + '</span></div>'; }).join("");
       var e = em.value.trim().toLowerCase(); if (!e) { box.innerHTML = ""; return; }
       localStorage.setItem("sky_email", e);
       db.ref("thanhVienSky/" + e.replace(/\./g, "_")).once("value").then(function(s) {
@@ -768,8 +781,10 @@
         if (!m) { box.innerHTML = '<p class="empty-note">Chưa có hồ sơ cho Gmail này. Hồ sơ được tạo sau đơn hoàn tất đầu tiên.</p>'; return; }
         var n = m.soDonDaDat || 0, i = 0; BAC.forEach(function(b, k) { if (n >= b[0]) i = k; });
         var nx = BAC[i + 1], pct = nx ? Math.round((n - BAC[i][0]) / (nx[0] - BAC[i][0]) * 100) : 100, u = "Chưa có ưu đãi riêng";
-        if (m.uuDaiRieng && !m.uuDaiRieng.daDung && m.uuDaiRieng.giaTri > 0) u = m.uuDaiRieng.loai === "tim" ? "Giảm " + m.uuDaiRieng.giaTri + " Tim" : "Giảm " + Number(m.uuDaiRieng.giaTri).toLocaleString("vi-VN") + "đ";
-        box.innerHTML = '<div class="hs-tier"><strong>' + BAC[i][1] + '</strong><span>' + n + ' đơn hoàn tất</span></div><div class="hs-bar"><i style="width:' + pct + '%"></i></div><p class="hint">' + (nx ? "Còn " + (nx[0] - n) + " đơn để lên hạng " + nx[1] : "Bạn đang ở hạng cao nhất") + '</p><p>🎁 Ưu đãi riêng: <strong>' + u + '</strong></p>';
+        if (m.uuDaiRieng && !m.uuDaiRieng.daDung && m.uuDaiRieng.giaTri > 0) {
+          var uv = m.uuDaiRieng; u = uv.loai === "tim" ? "Giảm " + uv.giaTri + " Tim" : (uv.loai === "hang" ? "Giảm " + veQuaHang(uv.giaTri) : "Giảm " + Number(uv.giaTri).toLocaleString("vi-VN") + "đ");
+        }
+        box.innerHTML = '<div class="hs-tier"><strong>' + BAC[i][1] + '</strong><span>' + n + ' đơn hoàn tất</span></div><div class="hs-bar"><i style="width:' + pct + '%"></i></div><p class="hint">' + (nx ? "Còn " + (nx[0] - n) + " đơn để lên hạng " + nx[1] + " (quà: voucher " + veQuaHang(nx[2]) + ")" : "Bạn đang ở hạng cao nhất") + '</p><p>🎁 Ưu đãi riêng: <strong>' + u + '</strong></p>';
       });
     }
     function veLichSu() {
@@ -1044,9 +1059,10 @@
         });
 
         if (currentDonHangData && currentDonHangData.emailKey) {
-          db.ref(`thanhVienSky/${currentDonHangData.emailKey}/soDonDaDat`).transaction(function(curr) {
+          var ekHang = currentDonHangData.emailKey;
+          db.ref(`thanhVienSky/${ekHang}/soDonDaDat`).transaction(function(curr) {
             return (curr || 0) + 1;
-          });
+          }, function(err, ok, snap) { if (ok && snap) thuongLenHang(ekHang, snap.val()); });
         }
 
         var up2 = { daDanhGia: true };
@@ -1102,82 +1118,43 @@
     }
 
     // 6. ĐỒNG HỒ ĐẾM NGƯỢC RÚT DẦN (SO SÁNH CHÍNH XÁC NGÀY THỰC TẾ)
-    var caLamHienTai = null;
-    db.ref('caiDatPage/lichChiTiet').on('value', function(snap) {
-      caLamHienTai = snap.val();
-      veDongHoIOSTimer();
-    });
-
+    var lichCaList = [], lichLegacy = null;
+    db.ref('caiDatPage/lichCa').on('value', function(s) { var v = s.val() || {}; lichCaList = Object.keys(v).map(function(k) { return v[k]; }); veDongHoIOSTimer(); });
+    db.ref('caiDatPage/lichChiTiet').on('value', function(s) { lichLegacy = s.val(); veDongHoIOSTimer(); });
+    function slotsTheoNgay(d) {
+      var p2 = function(x) { return ("0" + x).slice(-2); }, iso = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()), vn = p2(d.getDate()) + "/" + p2(d.getMonth() + 1) + "/" + d.getFullYear();
+      var a = lichCaList.filter(function(c) { return c.ngay === "hangngay" || c.ngay === iso; });
+      if (lichLegacy && lichLegacy.gioBatDau && lichLegacy.gioKetThuc) { var n = String(lichLegacy.ngay || "").trim().toLowerCase(); if (n === "hôm nay" || n === "hàng ngày" || n === "thứ 2 - cn" || n === vn) a.push(lichLegacy); }
+      return a.map(function(c) { var p = c.gioBatDau.split(":"), q = c.gioKetThuc.split(":"); return { s: +p[0] + p[1] / 60, e: +q[0] + q[1] / 60, bd: c.gioBatDau, kt: c.gioKetThuc, gc: c.ghiChu || "" }; }).sort(function(x, y) { return x.s - y.s; });
+    }
     function veDongHoIOSTimer() {
-      var canvas = document.getElementById("iosTimerCanvas");
-      if (!canvas) return;
-      var ctx = canvas.getContext("2d");
-      var now = new Date();
-      var curHourDec = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
-
-      var h = now.getHours().toString().padStart(2, '0');
-      var m = now.getMinutes().toString().padStart(2, '0');
-      document.getElementById("iosDigitalClock").innerText = `${h}:${m}`;
-
-      var isInShift = false, sH = 0, eH = 0;
-
-      if (caLamHienTai && caLamHienTai.gioBatDau && caLamHienTai.gioKetThuc) {
-        var matchDate = true;
-        var ngayDat = (caLamHienTai.ngay || "").trim().toLowerCase();
-
-        if (ngayDat !== "hôm nay" && ngayDat !== "hàng ngày" && ngayDat !== "thứ 2 - cn") {
-          var dStr = now.getDate().toString().padStart(2, '0') + "/" + (now.getMonth()+1).toString().padStart(2, '0') + "/" + now.getFullYear();
-          if (ngayDat !== dStr) {
-            matchDate = false;
-          }
+      var cv = document.getElementById("iosTimerCanvas"); if (!cv) return;
+      var ctx = cv.getContext("2d"), now = new Date(), cur = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600, slots = slotsTheoNgay(now);
+      document.getElementById("iosDigitalClock").innerText = ("0" + now.getHours()).slice(-2) + ":" + ("0" + now.getMinutes()).slice(-2);
+      var inS = slots.filter(function(x) { return x.s <= x.e ? (cur >= x.s && cur <= x.e) : (cur >= x.s || cur <= x.e); })[0];
+      var next = slots.filter(function(x) { return x.s > cur; })[0], pill = document.getElementById("clockStatusPill");
+      document.getElementById("iosStatusTag").innerText = inS ? "ĐANG TRỰC" : "NGHỈ";
+      document.getElementById("clockStatusTxt").innerText = inS ? "Đang trong ca trực, đến " + inS.kt : (next ? "Ca tiếp theo lúc " + next.bd : "Hôm nay không có ca trực");
+      pill.style.background = inS ? "#e3f6e8" : "#f1f5f9"; pill.style.color = inS ? "#15803d" : "#64748b";
+      var desc = slots.length ? "Hôm nay: " + slots.map(function(x) { return x.bd + " - " + x.kt + (x.gc ? " (" + x.gc + ")" : ""); }).join(", ") : "";
+      if (!slots.length) {
+        for (var i = 1; i <= 7 && !desc; i++) {
+          var d2 = new Date(now.getTime() + i * 864e5), sl = slotsTheoNgay(d2);
+          if (sl.length) desc = "Hôm nay nghỉ. Ca gần nhất: " + ("0" + d2.getDate()).slice(-2) + "/" + ("0" + (d2.getMonth() + 1)).slice(-2) + " lúc " + sl[0].bd + " - " + sl[0].kt;
         }
-
-        if (matchDate) {
-          var pS = caLamHienTai.gioBatDau.split(':'), pE = caLamHienTai.gioKetThuc.split(':');
-          sH = parseFloat(pS[0]) + parseFloat(pS[1]) / 60;
-          eH = parseFloat(pE[0]) + parseFloat(pE[1]) / 60;
-          isInShift = (sH <= eH) ? (curHourDec >= sH && curHourDec <= eH) : (curHourDec >= sH || curHourDec <= eH);
-        }
+        desc = desc || "Admin chưa đặt lịch ca trực.";
       }
-
-      var pill = document.getElementById("clockStatusPill");
-      var statusTxt = document.getElementById("clockStatusTxt");
-      var tag = document.getElementById("iosStatusTag");
-
-      if (isInShift) {
-        pill.style.background = "#dcfce7"; pill.style.color = "#15803d";
-        statusTxt.innerText = "Đang Trong Ca Trực ✨";
-        tag.innerText = "IN SHIFT"; tag.style.color = "#16a34a";
-      } else {
-        pill.style.background = "#f1f5f9"; pill.style.color = "#64748b";
-        statusTxt.innerText = "Resting... (Nghỉ)";
-        tag.innerText = "RESTING"; tag.style.color = "#94a3b8";
-      }
-
-      ctx.clearRect(0, 0, 180, 180);
-      var cx = 90, cy = 90, r = 75;
-
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 10;
-      ctx.stroke();
-
-      if (isInShift && caLamHienTai) {
-        function hourToRad(hVal) { return (hVal / 24) * (Math.PI * 2) - Math.PI / 2; }
-        var aStart = hourToRad(curHourDec);
-        var aEnd = hourToRad(eH);
-
-        var grad = ctx.createLinearGradient(0, 0, 180, 180);
-        grad.addColorStop(0, '#38bdf8'); grad.addColorStop(0.5, '#f472b6'); grad.addColorStop(1, '#fbbf24');
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, aStart, aEnd, (curHourDec > eH));
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 10;
-        ctx.lineCap = "round";
-        ctx.stroke();
-      }
+      document.getElementById("clockShiftDesc").innerText = desc;
+      var cx = 90, cy = 90, r = 78, ang = function(h) { return (h / 24) * 2 * Math.PI - Math.PI / 2; };
+      ctx.clearRect(0, 0, 180, 180); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.lineWidth = 12; ctx.strokeStyle = "#e5e9f4"; ctx.stroke();
+      slots.forEach(function(x) {
+        ctx.beginPath(); ctx.arc(cx, cy, r, ang(x.s), ang(x.e), false); ctx.lineWidth = 12;
+        ctx.strokeStyle = (x === inS) ? "#f2b544" : "rgba(47,79,196,0.55)"; ctx.stroke();
+      });
+      [0, 6, 12, 18].forEach(function(h) { var a = ang(h); ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 62, cy + Math.sin(a) * 62, 1.8, 0, 2 * Math.PI); ctx.fillStyle = "#b5bcd6"; ctx.fill(); });
+      var ca = ang(cur); ctx.beginPath(); ctx.arc(cx + Math.cos(ca) * r, cy + Math.sin(ca) * r, 7, 0, 2 * Math.PI);
+      ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = inS ? "#f2b544" : "#2f4fc4"; ctx.stroke();
     }
     setInterval(veDongHoIOSTimer, 1000);
 

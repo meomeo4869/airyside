@@ -1,6 +1,18 @@
 /* Tiện ích cho sảnh, staff, admin: báo đơn mới / tin nhắn (âm báo + thông báo) và tin nhắn nhanh. Được icons.js nạp tự động. */
 (function () {
   var p = location.pathname, role = /admin/i.test(p) ? 'admin' : /staff/i.test(p) ? 'staff' : /lobby/i.test(p) ? 'khach' : null;
+  window.__skyExtras = role; console.info('[extras] đã nạp, vai trò:', role);
+  try {
+  var QR = { staff: ['Mình đã gửi mã kết bạn nhé', 'Bạn online chưa?', 'Mình vào nhé', 'Bạn chờ mình chút nhé', 'Cảm ơn bạn!'], khach: ['Mình online rồi', 'Mình đã gửi mã kết bạn', 'Bạn chờ mình chút nhé', 'Cảm ơn bạn!'] };
+  var inp = document.getElementById(role === 'staff' ? 'nhapTinStaff' : 'nhapTinKhach'), btn = document.getElementById(role === 'staff' ? 'btnGuiTinStaff' : 'btnGuiTinKhach');
+  if (QR[role] && inp && btn) {
+    var row = document.createElement('div'); row.className = 'qr';
+    QR[role].forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { if (inp.disabled) return; inp.value = t; btn.click(); }; row.appendChild(b); });
+    var bar = inp.closest('.chat-container').querySelector('.chat-actionbar'); bar.parentNode.insertBefore(row, bar);
+    var sync = function () { row.hidden = inp.disabled; }; sync();
+    new MutationObserver(sync).observe(inp, { attributes: true, attributeFilter: ['disabled'] });
+  }
+  } catch (e) { console.warn('[extras] tin nhắn nhanh lỗi', e); }
   if (!role || !window.firebase) return;
   var db; try { db = firebase.database(); } catch (e) { return; }
   var icon = localStorage.getItem('myIcon') || '', skills = ['uber', 'host', 'logacc'];
@@ -33,7 +45,8 @@
     }
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { unseen = 0; document.title = title0; } });
-  ['click', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { try { if (ctx && ctx.state === 'suspended') ctx.resume(); } catch (e) {} }, { once: true }); });
+  function unlock() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) {} }
+  ['click', 'touchstart', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock); });
 
   function pillText() { pill.textContent = !on ? 'Âm báo: Tắt' : (window.Notification && Notification.permission === 'default' ? 'Bật thông báo' : 'Âm báo: Bật'); }
   pill = document.createElement('button'); pill.type = 'button'; pill.className = 'nt-pill';
@@ -100,14 +113,4 @@
     });
   }
 
-  /* ----- Tin nhắn nhanh trong chat ----- */
-  var QR = { staff: ['Mình đã gửi mã kết bạn nhé', 'Bạn online chưa?', 'Mình vào nhé', 'Bạn chờ mình chút nhé', 'Cảm ơn bạn!'], khach: ['Mình online rồi', 'Mình đã gửi mã kết bạn', 'Bạn chờ mình chút nhé', 'Cảm ơn bạn!'] };
-  var inp = document.getElementById(role === 'staff' ? 'nhapTinStaff' : 'nhapTinKhach'), btn = document.getElementById(role === 'staff' ? 'btnGuiTinStaff' : 'btnGuiTinKhach');
-  if (QR[role] && inp && btn) {
-    var row = document.createElement('div'); row.className = 'qr';
-    QR[role].forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { if (inp.disabled) return; inp.value = t; btn.click(); }; row.appendChild(b); });
-    var bar = inp.closest('.chat-container').querySelector('.chat-actionbar'); bar.parentNode.insertBefore(row, bar);
-    var sync = function () { row.hidden = inp.disabled; }; sync();
-    new MutationObserver(sync).observe(inp, { attributes: true, attributeFilter: ['disabled'] });
-  }
 })();
