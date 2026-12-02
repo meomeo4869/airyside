@@ -65,10 +65,14 @@
   };
   renderTabs();
   }
-  if (role === 'admin') return start(skills);
-  firebase.database().ref('danhSachStaff').once('value').then(function (s) {
-    var all = s.val() || {}, sk = skills;
-    Object.keys(all).forEach(function (k) { if (all[k].ten === me && Array.isArray(all[k].kyNang)) sk = all[k].kyNang; });
-    start(sk);
-  }, function () { start(skills); });
+  var booted = false;
+  firebase.auth().onAuthStateChanged(function (u) {
+    if (!u || booted) return; booted = true;
+    if (role === 'admin') return start(skills);
+    firebase.database().ref('danhSachStaff').once('value').then(function (s) {
+      var all = s.val() || {}, sk = skills;
+      Object.keys(all).forEach(function (k) { if (all[k].ten === me && Array.isArray(all[k].kyNang)) sk = all[k].kyNang; });
+      start(sk);
+    }, function () { start(skills); });
+  });
 })();

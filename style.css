@@ -395,3 +395,5 @@ body.lobby-layout .nt-pill { left: 16px; }
 .hd-pay p { margin: 6px 0 0; color: var(--muted); } .hd-qr { display: block; max-width: 190px; width: 100%; border-radius: 12px; border: 1px solid var(--line); }
 
 .hd-rules { margin: 0 22px 20px; padding: 10px 14px; background: var(--mist); border-radius: var(--r-in); font-size: 12.5px; color: var(--muted); } .hd-rules strong { display: block; margin-bottom: 4px; color: var(--ink); }
+
+.staff-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .staff-head > button { flex: none; }

@@ -1,0 +1,101 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "staffUid": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+      }
+    },
+    "danhSachStaff": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$key": {
+        "$field": {
+          ".write": "auth != null && root.child('staffUid').child(auth.uid).val() === $key && $field !== 'ten' && $field !== 'icon' && $field !== 'kyNang' && $field !== 'uid' && $field !== 'pass'"
+        }
+      }
+    },
+    "cayBangGia": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "caiDatPage": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "caiDatThanhToan": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "voucherToanServer": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "anhKyNiemPage": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "thongBaoLobby": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "blackListKhach": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).exists()"
+    },
+    "thongBaoAdmin": {
+      ".read": true,
+      ".write": "auth != null && (root.child('staffUid').child(auth.uid).exists() || root.child('admins').child(auth.uid).exists())"
+    },
+    "chamCong": {
+      ".read": true,
+      ".write": "auth != null && (root.child('staffUid').child(auth.uid).exists() || root.child('admins').child(auth.uid).exists())"
+    },
+    "chatNhom": {
+      "host": {
+        ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || (root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('0').val() === 'host' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('1').val() === 'host' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('2').val() === 'host'))",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('0').val() === 'host' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('1').val() === 'host' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('2').val() === 'host'))"
+      },
+      "uber_logacc": {
+        ".read": "auth != null && (root.child('admins').child(auth.uid).exists() || (root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('0').val() === 'uber' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('1').val() === 'uber' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('2').val() === 'uber' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('0').val() === 'logacc' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('1').val() === 'logacc' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('2').val() === 'logacc'))",
+        ".write": "auth != null && (root.child('admins').child(auth.uid).exists() || (root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('0').val() === 'uber' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('1').val() === 'uber' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('2').val() === 'uber' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('0').val() === 'logacc' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('1').val() === 'logacc' || root.child('danhSachStaff').child(root.child('staffUid').child(auth.uid).val()).child('kyNang').child('2').val() === 'logacc'))"
+      }
+    },
+    "donHangSky": {
+      ".read": true,
+      ".write": true
+    },
+    "phongChat": {
+      ".read": true,
+      ".write": true
+    },
+    "thanhVienSky": {
+      ".read": true,
+      ".write": true
+    },
+    "feedbacks": {
+      ".read": true,
+      ".write": true
+    },
+    "danhSachBaoCao": {
+      ".read": true,
+      ".write": true
+    },
+    "lichSuHuy": {
+      ".read": true,
+      ".write": true
+    },
+    "thongKeHuy": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}

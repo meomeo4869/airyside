@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="auth.js"></script>
+  <style>body { visibility: hidden; }</style>
 </head>
 <body class="staff-layout">
 
@@ -31,8 +34,8 @@
 
   <main class="lobby-container">
     <header class="staff-head">
-      <h1>Bàn làm việc</h1>
-      <p id="staffHello">Chào mừng bạn đến với ca trực.</p>
+      <div><h1>Bàn làm việc</h1><p id="staffHello">Chào mừng bạn đến với ca trực.</p></div>
+      <button type="button" class="btn-secondary" onclick="dangXuatStaff()">Đăng xuất</button>
     </header>
     <nav class="admin-tabs" id="staffTabs" aria-label="Khu vực làm việc">
       <button type="button" class="nav-item active" data-t="orders" onclick="showStaffTab('orders')">Đơn hàng</button>
@@ -166,7 +169,7 @@
   <script>
     var isAuthStaff = sessionStorage.getItem("sky_staff_logged");
     var savedStaffIcon = localStorage.getItem("myIcon");
-    if (!isAuthStaff && !savedStaffIcon) { alert("Vui lòng đăng nhập Staff!"); window.location.href = "index.html"; }
+    skyAuth.baoVe("staff");
 
     const firebaseConfig = {
       apiKey: "AIzaSyCEuMuKn4ZrzQNQCYnxt9XeNpPUsfQk54c",
@@ -287,7 +290,8 @@
     // 4. Lưới nhận đơn & Bấm xem chi tiết đơn
     var danhSachDonCuaToi = {};
 
-    db.ref('donHangSky').on('value', function(snap) {
+    db.ref('donHangSky').on('value', window._veDon = function(snap) {
+      window._lastSnap = snap;
       var list = snap.val(), box = document.getElementById("danhSachDonHang");
       box.innerHTML = "";
       danhSachDonCuaToi = {};
@@ -309,6 +313,9 @@
 
         if (dh.trangThai === "hoan_thanh") return;
         if (!mySkills.includes(dh.mangDichVu)) return;
+        // Đơn đích danh: chỉ staff được chọn thấy trong 15 phút đầu, sau đó mở cho cả mảng
+        if (!dh.daNhan && dh.staffChiDinh && dh.staffChiDinh !== iconCuaToi && Date.now() - (dh.thoiGianTao || 0) < 15 * 60 * 1000) return;
+        var tagDD = (dh.staffChiDinh && !dh.daNhan) ? (dh.staffChiDinh === iconCuaToi ? '<span class="chip-svc" style="background:var(--gold);color:var(--ink)">Đích danh bạn</span>' : '<span class="chip-svc" style="background:var(--muted)">Đã mở cho mọi staff</span>') : '';
 
         var btnHTML = dh.daNhan 
           ? `<button disabled class="btn-secondary btn-block">ĐÃ NHẬN (${dh.staffNhan})</button>`
@@ -316,7 +323,7 @@
 
         box.innerHTML += `
           <div class="lobby-section job-card svc-${dh.mangDichVu}" onclick='moModalChiTiet("${k}", ${JSON.stringify(dh)})'>
-            <h4 class="job-title">${(dh.mangDichVu||"").toUpperCase()} - ${dh.cuThe}</h4>
+            ${tagDD}<h4 class="job-title">${(dh.mangDichVu||"").toUpperCase()} - ${dh.cuThe}</h4>
             <p class="job-line">Khách: <strong>${dh.tenKhach}</strong></p>
             <p class="job-line">📅 Hẹn: ${dh.thoiGianHen}</p>
             <p class="job-line">Thanh toán: ${dh.thanhToan === "Tim_Sky" ? "💖 Tim Sky" : "💵 Tiền mặt"} (${dh.giaNiemYet})</p>
@@ -353,7 +360,13 @@
     function dongModalChiTiet() { document.getElementById("modalChiTietDonStaff").style.display = "none"; }
 
     function chotDon(maDon) {
-      db.ref('donHangSky/' + maDon).update({ daNhan: true, staffNhan: iconCuaToi }).then(function() {
+      db.ref('donHangSky/' + maDon).transaction(function(cur) {
+        if (cur === null) return cur;
+        if (cur.daNhan) return;
+        if (cur.staffChiDinh && cur.staffChiDinh !== iconCuaToi && Date.now() - (cur.thoiGianTao || 0) < 15 * 60 * 1000) return;
+        cur.daNhan = true; cur.staffNhan = iconCuaToi; return cur;
+      }, function(err, committed) {
+        if (!committed) { alert("Không nhận được đơn này: đã có người nhận hoặc đơn đang dành riêng cho staff khác."); return; }
         var now = new Date();
         db.ref(`chamCong/${iconCuaToi}/${now.getFullYear()}_${now.getMonth()+1}/${now.getDate()}`).set(true);
         alert("Đã nhận đơn thành công!");
@@ -624,6 +637,13 @@
   </script>
 
   <script>
+    setInterval(function () { if (window._lastSnap && window._veDon) window._veDon(window._lastSnap); }, 60000);
+    function dangXuatStaff() {
+      skyAuth.dangXuat().then(function () {
+        ["myStaffName", "myIcon", "myStaffSkills"].forEach(function (k) { localStorage.removeItem(k); });
+        window.location.href = "index.html";
+      });
+    }
     function showStaffTab(t) {
       ['orders', 'shift', 'work', 'fb'].forEach(function (k) { document.getElementById('st-' + k).style.display = (k === t) ? '' : 'none'; });
       document.querySelectorAll('#staffTabs .nav-item').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-t') === t); });

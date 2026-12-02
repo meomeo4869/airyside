@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="auth.js"></script>
 </head>
 <body class="login-layout">
   <main class="card login-card">
@@ -29,8 +31,10 @@
         <input type="password" id="staffPass" autocomplete="current-password" placeholder="Nhập mật khẩu Staff">
       </div>
       <div id="formAdmin" style="display:none">
-        <label for="adminPass">Mật khẩu quản trị</label>
-        <input type="password" id="adminPass" autocomplete="current-password" placeholder="Nhập mật khẩu Admin">
+        <label for="adminEmail">Email quản trị</label>
+        <input type="email" id="adminEmail" autocomplete="username" placeholder="admin@email.com">
+        <label for="adminPass">Mật khẩu</label>
+        <input type="password" id="adminPass" autocomplete="current-password" placeholder="Nhập mật khẩu">
       </div>
       <button type="button" id="btnDangNhap" onclick="xuLyDangNhap()">Vào ca làm việc</button>
     </details>
@@ -57,8 +61,8 @@
       var select = document.getElementById("staffSelect");
       select.innerHTML = '<option value="">-- Chọn tên của bạn --</option>';
       Object.keys(danhSachStaffData).forEach(function(key) {
-        var st = danhSachStaffData[key];
-        select.innerHTML += `<option value="${key}">${st.icon || "🌸"} ${st.ten}</option>`;
+        var st = danhSachStaffData[key], o = document.createElement("option");
+        o.value = key; o.textContent = (st.icon || "") + " " + (st.ten || ""); select.appendChild(o);
       });
     });
 
@@ -84,33 +88,24 @@
     }
 
     function xuLyDangNhap() {
-      var vt = document.getElementById("vaiTro").value;
-
-      if (vt === "khach") {
-        window.location.href = "lobby.html";
-      } else if (vt === "staff") {
-        var staffKey = document.getElementById("staffSelect").value;
-        var pass = document.getElementById("staffPass").value.trim();
-
-        if (!staffKey) { alert("Vui lòng chọn tên của bạn trong danh sách."); return; }
-        var st = danhSachStaffData[staffKey];
-        if (st && st.pass === pass) {
-          sessionStorage.setItem("sky_staff_logged", "true");
-          localStorage.setItem("myStaffName", st.ten);
+      var vt = document.getElementById("vaiTro").value, btn = document.getElementById("btnDangNhap");
+      if (vt === "khach") { window.location.href = "lobby.html"; return; }
+      btn.disabled = true;
+      var xong = function() { btn.disabled = false; };
+      if (vt === "staff") {
+        var staffKey = document.getElementById("staffSelect").value, pass = document.getElementById("staffPass").value;
+        if (!staffKey) { alert("Vui lòng chọn tên của bạn trong danh sách."); xong(); return; }
+        skyAuth.dangNhapStaff(staffKey, pass).then(function() {
+          var st = danhSachStaffData[staffKey] || {};
+          localStorage.setItem("myStaffName", st.ten || "Staff");
           localStorage.setItem("myIcon", st.icon || "🌸");
           localStorage.setItem("myStaffSkills", JSON.stringify(st.kyNang || ["uber", "host", "logacc"]));
           window.location.href = "staff.html";
-        } else {
-          alert("Sai mật khẩu Staff!");
-        }
-      } else if (vt === "admin") {
-        var passAd = document.getElementById("adminPass").value.trim();
-        if (passAd === "0000") {
-          sessionStorage.setItem("sky_admin_logged", "true");
-          window.location.href = "admin.html";
-        } else {
-          alert("Mật khẩu Admin không chính xác!");
-        }
+        }).catch(function() { alert("Sai mật khẩu, hoặc tài khoản của bạn chưa được cấp. Hãy liên hệ admin."); xong(); });
+      } else {
+        skyAuth.dangNhapAdmin(document.getElementById("adminEmail").value.trim(), document.getElementById("adminPass").value)
+          .then(function() { window.location.href = "admin.html"; })
+          .catch(function() { alert("Sai email hoặc mật khẩu quản trị."); xong(); });
       }
     }
   </script>

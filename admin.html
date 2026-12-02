@@ -7,6 +7,9 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="auth.js"></script>
+  <style>body { visibility: hidden; }</style>
 </head>
 <body class="admin-layout">
 
@@ -22,6 +25,12 @@
   <div class="admin-container">
 
     <!-- 2. CÀI ĐẶT PHƯƠNG THỨC THANH TOÁN (QR / STK) -->
+    <div class="admin-section" id="secSection">
+      <h3>Bảo mật tài khoản</h3>
+      <p class="hint">Staff cũ đang lưu mật khẩu dạng chữ thường trong cơ sở dữ liệu. Bấm nút dưới để cấp tài khoản đăng nhập thật cho họ và xóa mật khẩu cũ. Mỗi staff nhận một mật khẩu mới ngẫu nhiên.</p>
+      <button type="button" id="btnChuyenStaff">Chuyển staff cũ sang tài khoản đăng nhập</button>
+      <div id="secKetQua" style="margin-top:12px"></div>
+    </div>
     <div class="admin-section" id="ovSection">
       <h3>Tổng quan</h3>
       <div class="ov-grid" id="ovCards"></div>
@@ -336,7 +345,7 @@
         <div style="display: flex; gap: 8px; margin-bottom: 8px;">
           <input type="text" id="newStaffTen" placeholder="Tên Staff (vd: Michii)" style="flex: 2; margin-bottom:0 !important;">
           <input type="text" id="newStaffIcon" placeholder="Icon (vd: 🌸)" style="flex: 1; max-width: 90px; margin-bottom:0 !important;">
-          <input type="password" id="newStaffPass" placeholder="Mật khẩu" style="flex: 2; margin-bottom:0 !important;">
+          <input type="password" id="newStaffPass" placeholder="Mật khẩu (từ 6 ký tự)" style="flex: 2; margin-bottom:0 !important;">
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; background: white; padding: 8px 12px; border-radius: 10px; border: 1px solid #e2e8f0;">
           <div style="display: flex; align-items: center; gap: 14px;">
@@ -412,17 +421,9 @@
   </div>
 
   <script>
-    // 🛡️ KIỂM TRA BẢO MẬT ADMIN
-    var isAuthAdmin = sessionStorage.getItem("sky_admin_logged");
-    if (isAuthAdmin !== "true") {
-      alert("⛔ Khu vực quản trị tối mật! Vui lòng đăng nhập.");
-      window.location.href = "index.html";
-    }
-
-    function dangXuatAdmin() {
-      sessionStorage.removeItem("sky_admin_logged");
-      window.location.href = "index.html";
-    }
+    // Bảo mật: chỉ tài khoản admin đã đăng nhập (có trong /admins) mới xem được trang này
+    skyAuth.baoVe('admin');
+    function dangXuatAdmin() { skyAuth.dangXuat().then(function() { window.location.href = "index.html"; }); }
 
     const firebaseConfig = {
       apiKey: "AIzaSyCEuMuKn4ZrzQNQCYnxt9XeNpPUsfQk54c",
@@ -873,8 +874,8 @@
         tbody.innerHTML += `
           <tr>
             <td style="font-size: 18px;">${st.icon || "🌸"}</td>
-            <td><strong>${st.ten}</strong></td>
-            <td><code>${st.pass}</code></td>
+            <td><strong>${String(st.ten).replace(/[&<>"']/g, function(c) { return "&#" + c.charCodeAt(0) + ";"; })}</strong></td>
+            <td><span class="ov-tag">${st.uid ? "Đã có tài khoản" : "Chưa có tài khoản"}</span></td>
             <td>${(st.kyNang || []).join(", ").toUpperCase()}</td>
             <td><button type="button" class="btn-xoa" onclick="xoaStaff('${k}')">Xóa</button></td>
           </tr>
@@ -892,18 +893,23 @@
       if (document.getElementById("skill_logacc").checked) kyNang.push("logacc");
 
       if (!ten || !pass) { alert("Vui lòng điền đủ Tên và Mật khẩu Staff!"); return; }
-
-      db.ref('danhSachStaff').push({ ten: ten, icon: icon, pass: pass, kyNang: kyNang, ngayTao: Date.now() }).then(function() {
-        document.getElementById("newStaffTen").value = "";
-        document.getElementById("newStaffPass").value = "";
-        alert("Đã tạo Staff mới!");
-      });
+      if (pass.length < 6) { alert("Mật khẩu cần tối thiểu 6 ký tự."); return; }
+      var key = db.ref('danhSachStaff').push().key;
+      skyAuth.taoTaiKhoanStaff(key, pass).then(function(uid) {
+        var up = {}; up['danhSachStaff/' + key] = { ten: ten, icon: icon, kyNang: kyNang, uid: uid, ngayTao: Date.now() }; up['staffUid/' + uid] = key;
+        return db.ref().update(up);
+      }).then(function() {
+        document.getElementById("newStaffTen").value = ""; document.getElementById("newStaffPass").value = "";
+        alert("Đã tạo tài khoản Staff mới!");
+      }).catch(function(e) { alert("Không tạo được tài khoản: " + (e.message || e)); });
     }
 
     function xoaStaff(k) {
-      if (confirm("Admin có chắc muốn xóa tài khoản Staff này không?")) {
-        db.ref('danhSachStaff/' + k).remove();
-      }
+      if (!confirm("Xóa Staff này? Họ sẽ không đăng nhập được nữa.")) return;
+      db.ref('danhSachStaff/' + k + '/uid').once('value').then(function(s) {
+        var up = {}; up['danhSachStaff/' + k] = null; if (s.val()) up['staffUid/' + s.val()] = null;
+        return db.ref().update(up);
+      });
     }
 
     // 13. Quản lý Feedback của khách hàng
