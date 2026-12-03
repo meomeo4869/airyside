@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="auth.js"></script>
 </head>
 <body class="lobby-layout">
   <div id="customerChatheadsList" class="chatheads-container"></div>
@@ -578,7 +580,7 @@
         dongPopupDatDon();
         alert("Đặt đơn thành công! Theo dõi tiến trình tại mục Đơn Hàng Của Bạn.");
         chuyenTrang('orders', null);
-        theoDoiCacDonCuaKhach();
+        skyKhach.sanSang(theoDoiCacDonCuaKhach);
       });
     }
 
@@ -746,14 +748,9 @@
         document.getElementById("huyOk").onclick = function() {
           var key = tenKey(don.tenKhach), now = Date.now();
           db.ref('lichSuHuy').push({ key: key, ten: don.tenKhach || "", mang: don.mangDichVu || "", cuThe: don.cuThe || "", lyDo: document.getElementById("huyLyDo").value, ghiChu: document.getElementById("huyGhiChu").value.trim(), muon: muon, staff: don.staffNhan || null, thoiGian: now });
-          db.ref('thongKeHuy/' + key).transaction(function(c) {
-            c = c || { muon: 0, som: 0, muonLan: [] }; c.ten = don.tenKhach || ""; c.lanCuoi = now;
-            if (muon) { c.muon = (c.muon || 0) + 1; var a = Object.keys(c.muonLan || {}).map(function(k) { return c.muonLan[k]; }); a.push(now); c.muonLan = a.slice(-10); }
-            else c.som = (c.som || 0) + 1;
-            return c;
-          });
+          
           if (activeChatOrderId === id) dongChatKhach();
-          db.ref('donHangSky/' + id).remove().then(function() { db.ref('phongChat/' + id).remove(); xoaDonKhoiMayKhach(id); ov.remove(); alert("Đã hủy đơn."); });
+          db.ref('phongChat/' + id).remove().then(function() { return db.ref('donHangSky/' + id).remove(); }).then(function() { xoaDonKhoiMayKhach(id); ov.remove(); alert("Đã hủy đơn."); });
         };
       });
     }
@@ -1059,10 +1056,7 @@
         });
 
         if (currentDonHangData && currentDonHangData.emailKey) {
-          var ekHang = currentDonHangData.emailKey;
-          db.ref(`thanhVienSky/${ekHang}/soDonDaDat`).transaction(function(curr) {
-            return (curr || 0) + 1;
-          }, function(err, ok, snap) { if (ok && snap) thuongLenHang(ekHang, snap.val()); });
+          // Điểm hội viên và voucher lên hạng do staff ghi nhận khi đơn hoàn tất (xem staff.html)
         }
 
         var up2 = { daDanhGia: true };
@@ -1178,26 +1172,20 @@
     });
 
     (function () {
-      var S = {}, O = {}, F = {}, LB = { uber: "Uber", host: "Host", logacc: "Log Acc" };
+      var S = {}, T = {}, LB = { uber: "Uber", host: "Host", logacc: "Log Acc" };
       function ve() {
         var box = document.getElementById("danhSachTheTreoStaff"); box.innerHTML = "";
         var ks = Object.keys(S); if (!ks.length) { box.innerHTML = '<p class="empty-note">Chưa có staff nào.</p>'; return; }
         ks.forEach(function (k) {
-          var st = S[k], done = 0, busy = false, tong = 0, nf = 0;
-          Object.values(O).forEach(function (d) {
-            if (d.staffNhan !== st.icon) return;
-            if (d.trangThai === "hoan_thanh") done++; else if (d.daNhan && !(d.khachHoanThanh && d.staffHoanThanh)) busy = true;
-          });
-          Object.values(F).forEach(function (f) { if (f.staffPhuTrach === st.ten) { tong += f.sao; nf++; } });
+          var st = S[k], t = T[k] || {}, nf = t.soDanhGia || 0;
           var chips = (st.kyNang || []).map(function (m) { return '<span class="chip-svc svc-' + escH(m) + '">' + (LB[m] || escH(m)) + '</span>'; }).join("");
           box.innerHTML += '<div class="lobby-section staff-card"><div class="staff-av">' + escH(st.icon || "🌸") + '</div><strong style="font-size:16px">' + escH(st.ten) + '</strong><div>' + chips + '</div>' +
-            '<span class="st-badge ' + (busy ? "busy" : "ready") + '">' + (busy ? "Đang bận" : "Sẵn sàng") + '</span>' +
-            '<div class="st-meta"><span>⭐ ' + (nf ? (tong / nf).toFixed(1) + " (" + nf + ")" : "Chưa có đánh giá") + '</span><span>📦 ' + done + ' đơn</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="order.html?staff=' + encodeURIComponent(st.icon || "") + '">Đặt cùng ' + escH(st.ten) + '</a></div>';
+            '<span class="st-badge ' + (t.ban ? "busy" : "ready") + '">' + (t.ban ? "Đang bận" : "Sẵn sàng") + '</span>' +
+            '<div class="st-meta"><span>⭐ ' + (nf ? t.sao + " (" + nf + ")" : "Chưa có đánh giá") + '</span><span>📦 ' + (t.soDon || 0) + ' đơn</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="order.html?staff=' + encodeURIComponent(st.icon || "") + '">Đặt cùng ' + escH(st.ten) + '</a></div>';
         });
       }
       db.ref('danhSachStaff').on('value', function (s) { S = s.val() || {}; ve(); });
-      db.ref('donHangSky').on('value', function (s) { O = s.val() || {}; ve(); });
-      db.ref('feedbacks').on('value', function (s) { F = s.val() || {}; ve(); });
+      db.ref('thongKeStaff').on('value', function (s) { T = s.val() || {}; ve(); });
     })();
 
     db.ref('feedbacks').on('value', function(snap) {

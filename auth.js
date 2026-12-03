@@ -16,15 +16,18 @@
     },
     baoVe: function (vaiTro) {
       var show = function () { document.body.style.visibility = 'visible'; }, out = function () { location.replace('index.html'); };
+      function loi(msg, u) { try { A().signOut(); } catch (e) {} alert(msg + (u ? '\n\nUID của tài khoản vừa đăng nhập:\n' + u.uid : '')); out(); }
       function run() {
         A().onAuthStateChanged(function (u) {
-          if (!u) return out();
+          if (!u) { alert('Chưa đăng nhập, hoặc trình duyệt không lưu được phiên đăng nhập (thử tắt chế độ ẩn danh).'); return out(); }
           var db = firebase.database();
           db.ref('admins/' + u.uid).once('value').then(function (a) {
             if (a.val()) return show();
-            if (vaiTro === 'admin') { A().signOut(); return out(); }
-            return db.ref('staffUid/' + u.uid).once('value').then(function (s) { if (s.val()) show(); else { A().signOut(); out(); } });
-          }).catch(out);
+            if (vaiTro === 'admin') return loi('Đăng nhập thành công nhưng tài khoản này chưa được cấp quyền admin.\nTrong Realtime Database hãy tạo: admins / <UID bên dưới> = true (đúng chữ hoa, chữ thường, không dư khoảng trắng).', u);
+            return db.ref('staffUid/' + u.uid).once('value').then(function (s) {
+              if (s.val()) show(); else loi('Tài khoản này chưa được cấp quyền Staff. Hãy nhờ admin chuyển hoặc tạo tài khoản staff.', u);
+            });
+          }).catch(function (e) { loi('Không đọc được dữ liệu phân quyền: ' + (e.code || e.message), u); });
         });
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
@@ -58,4 +61,19 @@
       }).catch(function (e) { out.textContent = 'Lỗi: ' + e.message; btn.disabled = false; });
     };
   });
+})();
+
+/* Khách: đăng nhập ẩn danh để mỗi đơn có "chủ đơn" (khachUid). Chỉ chạy ở sảnh và trang đặt đơn. */
+window.skyKhach = (function () {
+  var q = [], ready = false, dang = false;
+  function xong() { ready = true; q.splice(0).forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
+  function init() {
+    if (!/lobby|order/i.test(location.pathname)) return;
+    firebase.auth().onAuthStateChanged(function (u) {
+      if (u) return xong();
+      if (!dang) { dang = true; firebase.auth().signInAnonymously().catch(function (e) { console.error('Đăng nhập ẩn danh lỗi', e); }); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  return { sanSang: function (cb) { ready ? cb() : q.push(cb); }, uid: function () { var u = firebase.auth().currentUser; return u ? u.uid : null; } };
 })();

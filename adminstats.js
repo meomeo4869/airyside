@@ -43,9 +43,10 @@
     }).join('') : '<li>Chưa có đơn nào.</li>';
 
     var hs = Object.keys(D.h || {}).map(function (k) { return D.h[k]; }).sort(function (a, b) { return b.thoiGian - a.thoiGian; }).slice(0, 6), lim = Date.now() - 30 * 864e5, warn = '';
-    Object.keys(D.t || {}).forEach(function (k) {
-      var c = D.t[k], n = Object.keys(c.muonLan || {}).map(function (x) { return c.muonLan[x]; }).filter(function (t) { return t > lim; }).length;
-      if (n >= 3) warn += '<div class="ov-warn"><span>' + esc(c.ten || k) + ' hủy muộn ' + n + ' lần trong 30 ngày</span><button type="button" data-bl="' + esc(k) + '" data-ten="' + esc(c.ten || k) + '">Đưa vào danh sách đen</button></div>';
+    var gp = {};
+    Object.keys(D.h || {}).forEach(function (x) { var h = D.h[x]; if (h.muon && h.thoiGian > lim) { var g = gp[h.key] = gp[h.key] || { ten: h.ten, n: 0 }; g.n++; } });
+    Object.keys(gp).forEach(function (k) {
+      if (gp[k].n >= 3) warn += '<div class="ov-warn"><span>' + esc(gp[k].ten || k) + ' hủy muộn ' + gp[k].n + ' lần trong 30 ngày</span><button type="button" data-bl="' + esc(k) + '" data-ten="' + esc(gp[k].ten || k) + '">Đưa vào danh sách đen</button></div>';
     });
     $('ovHuy').innerHTML = warn + (hs.length ? '<ul class="ov-list">' + hs.map(function (h) {
       return '<li><strong>' + esc(h.ten) + '</strong> ' + esc(h.cuThe) + ' <span class="ov-tag">' + (h.muon ? 'Hủy muộn' : 'Hủy sớm') + '</span><span>' + esc(h.lyDo) + (h.ghiChu ? ': ' + esc(h.ghiChu) : '') + '</span><em>' + ago(h.thoiGian) + '</em></li>';
@@ -59,7 +60,7 @@
     if (k && confirm('Đưa khách này vào danh sách đen? Họ sẽ không đặt được đơn mới.')) db.ref('blackListKhach/' + k).set({ ten: e.target.getAttribute('data-ten'), thoiGian: Date.now(), lyDo: 'Hủy muộn nhiều lần' });
   });
   $('ovSeason').addEventListener('click', function (e) { var s = e.target.getAttribute && e.target.getAttribute('data-s'); if (s) db.ref('caiDatPage/muaGiaoDien').set(s); });
-  [['donHangSky', 'o'], ['feedbacks', 'f'], ['thanhVienSky', 'm'], ['danhSachBaoCao', 'r'], ['lichSuHuy', 'h'], ['thongKeHuy', 't']].forEach(function (p) { db.ref(p[0]).on('value', function (s) { D[p[1]] = s.val() || {}; render(); }); });
+  [['donHangSky', 'o'], ['feedbacks', 'f'], ['thanhVienSky', 'm'], ['danhSachBaoCao', 'r'], ['lichSuHuy', 'h']].forEach(function (p) { db.ref(p[0]).on('value', function (s) { D[p[1]] = s.val() || {}; render(); }); });
   db.ref('caiDatPage/muaGiaoDien').on('value', function (s) { season = s.val() || 'mac_dinh'; render(); });
   render();
 })();

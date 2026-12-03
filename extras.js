@@ -95,6 +95,19 @@
       });
     });
   }
+  if (role === 'khach') {
+    var seen = {};
+    var gan = function () {
+      (window.myOrderIds || []).forEach(function (id) {
+        if (seen.hasOwnProperty(id)) return; seen[id] = null;
+        db.ref('donHangSky/' + id).on('value', function (s) {
+          var v = s.val(), o = seen[id]; if (v && o) diff(id, v, o); seen[id] = v;
+          if (v) { var mp = {}; mp[id] = v; rooms(mp); }
+        });
+      });
+    };
+    skyKhach.sanSang(function () { gan(); setInterval(gan, 5000); });
+  } else {
   db.ref('donHangSky').on('value', function (s) {
     var d = s.val() || {};
     if (prev !== null) {
@@ -106,10 +119,13 @@
     }
     prev = d; rooms(d);
   });
+  }
   if (role === 'admin') { var rp = null; db.ref('danhSachBaoCao').on('value', function (s) { var n = Object.keys(s.val() || {}).length; if (rp !== null && n > rp) notify('Có báo cáo mới cần xử lý'); rp = n; });
-    db.ref('thongKeHuy').on('child_changed', function (s) {
-      var c = s.val() || {}, lim = Date.now() - 30 * 864e5, n = Object.keys(c.muonLan || {}).map(function (x) { return c.muonLan[x]; }).filter(function (t) { return t > lim; }).length;
-      if (n >= 3) notify((c.ten || 'Khách') + ' đã hủy muộn ' + n + ' lần trong 30 ngày');
+    var cs = {}, t0 = Date.now();
+    db.ref('lichSuHuy').on('child_added', function (s) {
+      var m = s.val() || {}; if (!m.muon) return;
+      var a = cs[m.key] = (cs[m.key] || []); a.push(m.thoiGian || 0);
+      if ((m.thoiGian || 0) > t0 - 2000) { var n = a.filter(function (t) { return t > Date.now() - 30 * 864e5; }).length; if (n >= 3) notify((m.ten || 'Khách') + ' đã hủy muộn ' + n + ' lần trong 30 ngày'); }
     });
   }
 

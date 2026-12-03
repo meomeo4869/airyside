@@ -292,6 +292,7 @@
 
     db.ref('donHangSky').on('value', window._veDon = function(snap) {
       window._lastSnap = snap;
+      capNhatThongKeVaDiem(snap.val());
       var list = snap.val(), box = document.getElementById("danhSachDonHang");
       box.innerHTML = "";
       danhSachDonCuaToi = {};
@@ -638,6 +639,47 @@
 
   <script>
     setInterval(function () { if (window._lastSnap && window._veDon) window._veDon(window._lastSnap); }, 60000);
+    var MOC_DIEM = 1796269998445, BAC = [[0, "Tân binh", 0], [3, "Đồng hành", 3000], [10, "Thân thiết", 6000], [25, "Tri kỷ", 10000]];
+    function capNhatThongKeVaDiem(list) {
+      if (!list) return;
+      Object.keys(list).forEach(function(k) {
+        var d = list[k];
+        if (d.trangThai === "hoan_thanh" && !d.daTinhDiem && d.emailKey && (d.thoiGianHoanThanh || 0) > MOC_DIEM) {
+          db.ref("donHangSky/" + k + "/daTinhDiem").transaction(function(c) { return c ? undefined : true; }, function(err, ok) { if (ok) tinhDiem(k, d.emailKey); });
+        }
+      });
+      clearTimeout(window._tkT);
+      window._tkT = setTimeout(function() {
+        var u = firebase.auth().currentUser; if (!u) return;
+        db.ref("staffUid/" + u.uid).once("value").then(function(s) {
+          var key = s.val(); if (!key) return;
+          return db.ref("feedbacks").once("value").then(function(f) {
+            var fb = f.val() || {}, tong = 0, n = 0, xong = 0, ban = false;
+            Object.keys(fb).forEach(function(x) { if (fb[x].staffPhuTrach === myStaffName) { tong += fb[x].sao || 0; n++; } });
+            Object.keys(list).forEach(function(x) {
+              var d = list[x]; if (d.staffNhan !== iconCuaToi) return;
+              if (d.trangThai === "hoan_thanh") xong++; else if (d.daNhan && !(d.khachHoanThanh && d.staffHoanThanh)) ban = true;
+            });
+            var st = { sao: n ? Math.round(tong / n * 10) / 10 : 0, soDanhGia: n, soDon: xong, ban: ban }, j = JSON.stringify(st);
+            if (j === window._tkCu) return; window._tkCu = j; st.capNhat = Date.now();
+            return db.ref("thongKeStaff/" + key).set(st);
+          });
+        });
+      }, 3000);
+    }
+    function tinhDiem(k, ek) {
+      db.ref("thanhVienSky/" + ek + "/soDonDaDat").transaction(function(c) { return (c || 0) + 1; }, function(err, ok, snap) {
+        if (!ok || !snap) return;
+        var n = snap.val(), b = BAC.filter(function(x) { return x[0] === n && x[2] > 0; })[0]; if (!b) return;
+        var ref = db.ref("thanhVienSky/" + ek + "/uuDaiRieng");
+        ref.once("value").then(function(s) {
+          var c = s.val(), vnd = b[2];
+          if (c && !c.daDung && c.giaTri > 0) vnd += c.loai === "tim" ? Math.round(c.giaTri / 3 * 1000) : c.giaTri;
+          ref.set({ loai: "hang", giaTri: vnd, daDung: false, lyDo: "Lên hạng " + b[1], thoiGian: Date.now() });
+          db.ref("phongChat/" + k + "/tinNhan").push({ nguoiGui: "Hệ thống", noiDung: "Chúc mừng! Bạn đã lên hạng " + b[1] + " và nhận voucher " + b[2].toLocaleString("vi-VN") + "đ (≈ " + Math.round(b[2] / 1000 * 3) + " Tim) cho đơn kế tiếp." });
+        });
+      });
+    }
     function dangXuatStaff() {
       skyAuth.dangXuat().then(function () {
         ["myStaffName", "myIcon", "myStaffSkills"].forEach(function (k) { localStorage.removeItem(k); });

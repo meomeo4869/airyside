@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+  <script src="auth.js"></script>
 </head>
 <body>
   <div class="shell">
@@ -396,6 +398,11 @@
     }
     function luuDonThat() {
       if (!donHangTamThoi) return;
+      skyKhach.sanSang(luuDonThat2);
+    }
+    function luuDonThat2() {
+      if (!donHangTamThoi) return;
+      donHangTamThoi.khachUid = skyKhach.uid();
       var btn = document.getElementById("btnDatDon");
       btn.disabled = true;
       btn.innerText = "Đang gửi đơn...";
