@@ -1,7 +1,7 @@
 /* Chia trang Admin thành các nhóm tab thay vì một trang dài. */
 (function () {
   var G = [['Tổng quan', /tổng quan/i], ['Đơn hàng', /đơn hàng|hóa đơn/i], ['Dịch vụ & lịch', /bảng giá|lịch hoạt động|cây dịch vụ/i], ['Nội dung & thông báo', /sảnh|thông báo|luật/i],
-    ['Khách hàng', /voucher|hội viên|feedback|báo cáo|khiếu nại|đen/i], ['Nhân sự', /nhân sự/i], ['Bảo mật', /bảo mật/i], ['Thanh toán', /thanh toán/i]];
+    ['Chăm sóc KH', /chăm sóc/i], ['Khách hàng', /voucher|hội viên|feedback|báo cáo|khiếu nại|đen/i], ['Nhân sự', /nhân sự/i], ['Bảo mật', /bảo mật/i], ['Thanh toán', /thanh toán/i]];
   var secs = [].slice.call(document.querySelectorAll('.admin-section'));
   if (!secs.length) return;
   secs.forEach(function (s) {

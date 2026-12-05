@@ -130,6 +130,34 @@
       "$id": {
         ".write": "auth != null && !data.exists()"
       }
+    },
+    "thongBaoKhach": {
+      ".read": "auth != null && (root.child('staffUid').child(auth.uid).exists() || root.child('admins').child(auth.uid).exists())",
+      "$email": {
+        ".read": true,
+        ".write": "auth != null && (root.child('staffUid').child(auth.uid).exists() || root.child('admins').child(auth.uid).exists())",
+        "$id": {
+          "daDoc": {
+            ".write": "auth != null && newData.val() === true"
+          }
+        }
+      }
+    },
+    "cskhTin": {
+      "$uid": {
+        ".read": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
+        ".write": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())",
+        "$m": {
+          ".validate": "newData.child('noiDung').isString() && newData.child('noiDung').val().length <= 500"
+        }
+      }
+    },
+    "cskhMeta": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).exists()",
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        ".write": "auth != null && ($uid === auth.uid || root.child('admins').child(auth.uid).exists())"
+      }
     }
   }
 }

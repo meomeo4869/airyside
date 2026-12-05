@@ -22,6 +22,7 @@
         <button type="button" class="nav-item" data-nav="rules" onclick="chuyenTrang('rules', this)">Lịch và luật</button>
         <button type="button" class="nav-item" data-nav="feedback" onclick="chuyenTrang('feedback', this)">Đánh giá</button>
         <button type="button" class="nav-item" data-nav="profile" onclick="chuyenTrang('profile', this); taiHoSo(); veLichSu();">Hồ sơ</button>
+        <button type="button" class="nav-item" data-nav="support" onclick="chuyenTrang('support', this); cskhMo();">Hỗ trợ<span id="cskhBadge" class="nav-dot" hidden></span></button>
       </div>
       <button type="button" class="btn-nav-order" onclick="chuyenTrang('orders', null)">📦 Đơn của bạn</button>
     </div>
@@ -29,6 +30,7 @@
 
   <main class="lobby-container">
     <section id="tab-home" class="lobby-page active-page">
+      <div id="cskhBanner" class="cskh-banner" hidden><span id="cskhBannerTxt"></span><button type="button" onclick="chuyenTrang('support', document.querySelector('[data-nav=support]')); cskhMo();">Xem</button></div>
       <div class="hero">
         <svg class="hero-stars" viewBox="0 0 600 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><circle class="tw" cx="165" cy="44" r="1.2" fill="#fff" opacity="0.47"/><circle class="tw" cx="534" cy="30" r="1.2" fill="#fff" opacity="0.48"/><circle class="tw" cx="519" cy="60" r="0.8" fill="#fff" opacity="0.67"/><circle class="tw" cx="295" cy="67" r="0.9" fill="#fff" opacity="0.66"/><circle class="tw" cx="63" cy="63" r="1.5" fill="#fff" opacity="0.74"/><circle class="tw" cx="291" cy="153" r="1.4" fill="#fff" opacity="0.47"/><circle class="tw" cx="373" cy="17" r="1.4" fill="#fff" opacity="0.52"/><circle class="tw" cx="474" cy="42" r="1.4" fill="#fff" opacity="0.74"/><circle class="tw" cx="92" cy="32" r="1.4" fill="#fff" opacity="0.77"/><circle class="tw" cx="450" cy="30" r="1.4" fill="#fff" opacity="0.48"/><circle class="tw" cx="290" cy="164" r="1.0" fill="#fff" opacity="0.79"/><circle class="tw" cx="478" cy="204" r="1.1" fill="#fff" opacity="0.74"/><circle class="tw" cx="232" cy="98" r="1.1" fill="#fff" opacity="0.85"/><circle class="tw" cx="384" cy="26" r="1.4" fill="#fff" opacity="0.71"/><circle class="tw" cx="435" cy="192" r="1.3" fill="#fff" opacity="0.75"/><circle class="tw" cx="297" cy="36" r="1.4" fill="#fff" opacity="0.53"/><circle class="tw" cx="175" cy="44" r="1.8" fill="#fff" opacity="0.66"/><circle class="tw" cx="299" cy="201" r="1.4" fill="#fff" opacity="0.84"/><circle class="tw" cx="420" cy="93" r="1.6" fill="#fff" opacity="0.75"/><circle class="tw" cx="556" cy="210" r="1.3" fill="#fff" opacity="0.87"/><circle class="tw" cx="138" cy="127" r="1.6" fill="#fff" opacity="0.48"/><circle class="tw" cx="418" cy="171" r="1.4" fill="#fff" opacity="0.79"/><circle class="tw" cx="488" cy="78" r="1.6" fill="#fff" opacity="0.89"/><circle class="tw" cx="437" cy="11" r="1.8" fill="#fff" opacity="0.63"/><circle class="tw" cx="59" cy="132" r="0.9" fill="#fff" opacity="0.83"/><circle class="tw" cx="326" cy="195" r="1.1" fill="#fff" opacity="0.65"/><circle class="tw" cx="514" cy="26" r="1.0" fill="#fff" opacity="0.65"/><circle class="tw" cx="402" cy="41" r="1.7" fill="#fff" opacity="0.88"/><circle class="tw" cx="142" cy="186" r="1.3" fill="#fff" opacity="0.63"/><circle class="tw" cx="454" cy="65" r="1.0" fill="#fff" opacity="0.54"/><circle class="tw" cx="378" cy="174" r="1.1" fill="#fff" opacity="0.69"/><circle class="tw" cx="561" cy="52" r="1.1" fill="#fff" opacity="0.45"/><circle class="tw" cx="214" cy="142" r="1.2" fill="#fff" opacity="0.73"/><circle class="tw" cx="324" cy="182" r="1.7" fill="#fff" opacity="0.93"/><path class="tw" d="M520 31Q520 40 529 40Q520 40 520 49Q520 40 511 40Q520 40 520 31Z" fill="#f2b544"/><path class="tw" d="M430 144Q430 150 436 150Q430 150 430 156Q430 150 424 150Q430 150 430 144Z" fill="#f2b544"/><path class="tw" d="M572 113Q572 120 579 120Q572 120 572 127Q572 120 565 120Q572 120 572 113Z" fill="#f2b544"/></svg>
         <h1>Dịch vụ đồng hành Sky, giá rõ ràng, đặt đơn trong một phút</h1>
@@ -129,7 +131,19 @@
         <p class="empty-note">Đang tải đánh giá...</p>
       </div>
     </section>
-  <section id="tab-profile" class="lobby-page" style="display: none;">
+  <section id="tab-support" class="lobby-page" style="display: none;">
+      <div id="cskhKhach">
+        <h2 class="page-title">Hỗ trợ khách hàng</h2>
+        <p class="page-sub">Thông báo hội viên, voucher và trò chuyện với quản trị viên. Kênh này riêng, không lẫn với chat đơn hàng.</p>
+        <div class="lobby-section"><h3 style="margin-top:0">Thông báo của bạn</h3><div id="cskhEmailBox"></div><div id="cskhThongBao"></div></div>
+        <div class="lobby-section"><h3 style="margin-top:0">Trò chuyện với quản trị viên</h3>
+          <div id="cskhList" class="cskh-list"></div>
+          <form id="cskhForm" class="cskh-form"><input id="cskhInput" maxlength="500" placeholder="Bạn cần hỗ trợ điều gì?" autocomplete="off"><button type="submit">Gửi</button></form>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="lobby-page" style="display: none;">
       <h2 class="page-title">Hồ sơ của bạn</h2>
       <p class="page-sub">Nhập Gmail đã dùng khi đặt đơn để xem hạng hội viên và ưu đãi.</p>
       <div class="lobby-section">

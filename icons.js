@@ -87,3 +87,6 @@
 
 /* Nạp tiện ích báo đơn / tin nhắn nhanh (extras.js) trên mọi trang. */
 (function () { var s = document.createElement('script'); s.src = 'extras.js?v=2'; document.body.appendChild(s); })();
+
+/* Nạp kênh Hỗ trợ khách hàng (cskh.js). */
+(function () { var s = document.createElement('script'); s.src = 'cskh.js?v=1'; document.body.appendChild(s); })();

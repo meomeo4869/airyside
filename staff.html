@@ -676,7 +676,7 @@
           var c = s.val(), vnd = b[2];
           if (c && !c.daDung && c.giaTri > 0) vnd += c.loai === "tim" ? Math.round(c.giaTri / 3 * 1000) : c.giaTri;
           ref.set({ loai: "hang", giaTri: vnd, daDung: false, lyDo: "Lên hạng " + b[1], thoiGian: Date.now() });
-          db.ref("phongChat/" + k + "/tinNhan").push({ nguoiGui: "Hệ thống", noiDung: "Chúc mừng! Bạn đã lên hạng " + b[1] + " và nhận voucher " + b[2].toLocaleString("vi-VN") + "đ (≈ " + Math.round(b[2] / 1000 * 3) + " Tim) cho đơn kế tiếp." });
+          db.ref("thongBaoKhach/" + ek).push({ loai: "lenHang", noiDung: "Chúc mừng! Bạn đã lên hạng " + b[1] + " và nhận voucher " + b[2].toLocaleString("vi-VN") + "đ (≈ " + Math.round(b[2] / 1000 * 3) + " Tim) cho đơn kế tiếp.", thoiGian: Date.now(), daDoc: false });
         });
       });
     }

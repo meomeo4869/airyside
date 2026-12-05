@@ -121,6 +121,7 @@
   });
   }
   if (role === 'admin') { var rp = null; db.ref('danhSachBaoCao').on('value', function (s) { var n = Object.keys(s.val() || {}).length; if (rp !== null && n > rp) notify('Có báo cáo mới cần xử lý'); rp = n; });
+    db.ref('cskhMeta').on('child_changed', function (s) { var m = s.val() || {}; if (m.chuaDocAdmin) notify('Khách nhắn kênh hỗ trợ: ' + (m.ten || 'Khách') + ' - ' + (m.xemTruoc || '')); });
     var cs = {}, t0 = Date.now();
     db.ref('lichSuHuy').on('child_added', function (s) {
       var m = s.val() || {}; if (!m.muon) return;
