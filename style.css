@@ -407,3 +407,55 @@ body.lobby-layout .nt-pill { left: 16px; }
 .cskh-admin { display: grid; grid-template-columns: 260px 1fr; gap: 14px; } @media (max-width: 800px) { .cskh-admin { grid-template-columns: 1fr; } }
 .cskh-threads { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
 .cskh-th { flex-direction: column; align-items: flex-start !important; gap: 2px; text-align: left; background: var(--mist) !important; color: var(--ink) !important; font-weight: 400 !important; } .cskh-th strong { font-size: 13px; } .cskh-th small { font-size: 12px; color: var(--muted); } .cskh-th.on { outline: 2px solid var(--primary); }
+
+/* ---------- Giao diện "Đêm sao" cho sảnh ---------- */
+body.lobby-layout {
+  background-image:
+    radial-gradient(1.6px 1.6px at 8% 12%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 21% 41%, #fff 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 37% 9%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 52% 33%, #fff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 66% 14%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 79% 47%, #fff 50%, transparent 52%),
+    radial-gradient(1.8px 1.8px at 91% 22%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 14% 71%, #fff 50%, transparent 52%),
+    radial-gradient(1.6px 1.6px at 58% 78%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 88% 83%, #fff 50%, transparent 52%),
+    linear-gradient(180deg, #0d1233 0%, #222a6a 40%, #4a3f88 72%, #b8708a 112%);
+  background-attachment: fixed; background-repeat: no-repeat;
+}
+body.lobby-layout .navbar-capsule { background: rgba(18,22,60,.55); border: 1px solid rgba(255,255,255,.22); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 8px 30px rgba(5,8,30,.45); }
+body.lobby-layout .nav-brand { color: #fff; } body.lobby-layout .nav-logo { color: var(--gold); }
+body.lobby-layout .nav-brand strong { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 23px; font-weight: 700; }
+body.lobby-layout .nav-links { background: rgba(255,255,255,.08); scrollbar-width: thin; }
+body.lobby-layout .nav-item { color: #c9cef2 !important; } body.lobby-layout .nav-item:hover { color: #fff !important; background: rgba(255,255,255,.14) !important; }
+body.lobby-layout .nav-item.active { background: rgba(255,255,255,.95) !important; color: #1b2347 !important; }
+body.lobby-layout .page-title { color: #fff; } body.lobby-layout .page-sub { color: #c9cef2; }
+.hero { min-height: 250px; padding: 44px 40px; border: 1px solid rgba(255,255,255,.18); }
+.hero h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 700; font-size: 46px; line-height: 1.08; max-width: 560px; }
+.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; margin-bottom: 16px; }
+.bento-card { --ink: #f3f4ff; --muted: #c3c8ee; --line: rgba(255,255,255,.18); --mist: rgba(255,255,255,.08); --paper: rgba(255,255,255,.07);
+  color: var(--ink); padding: 18px 20px; border-radius: 22px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 10px 34px rgba(5,8,30,.35); }
+.bento-card h3 { margin: 0; font-size: 16px; color: #fff; } .bc-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.bc-head a { font-size: 12.5px; color: #c9cef2; cursor: pointer; }
+.b-price { grid-column: span 5; } .b-clock { grid-column: span 3; } .b-team { grid-column: span 4; }
+.b-trip { grid-column: span 4; } .b-info { grid-column: span 3; } .b-rate { grid-column: span 3; } .b-gallery { grid-column: span 2; }
+@media (max-width: 1000px) { .bento > * { grid-column: span 6 !important; } } @media (max-width: 700px) { .bento > * { grid-column: span 12 !important; } .hero h1 { font-size: 34px; } .hero { padding: 30px 22px; } }
+.bento-card .btn-secondary { background: rgba(255,255,255,.12) !important; color: #fff !important; border-color: rgba(255,255,255,.3) !important; }
+.home-svc, .info-link { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 8px; padding: 11px 14px !important; border-radius: 14px !important; text-align: left; justify-content: flex-start;
+  background: rgba(255,255,255,.09) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.14) !important; font-weight: 500 !important; }
+.home-svc:hover, .info-link:hover { background: rgba(255,255,255,.18) !important; }
+.home-svc div { flex: 1; } .home-svc small { display: block; font-weight: 400; opacity: .75; } .home-svc em { font-style: normal; font-weight: 700; color: var(--gold); }
+.home-svc .svc-ic { display: flex; font-size: 22px; flex: none; } .home-svc.svc-uber .svc-ic { color: #9db3ff; } .home-svc.svc-host .svc-ic { color: #ff9ec7; } .home-svc.svc-logacc .svc-ic { color: #6ee7d0; }
+.info-link span { margin-left: auto; opacity: .7; }
+.clock-wrap { position: relative; width: 180px; height: 180px; margin: 14px auto 0; } .clock-wrap canvas { position: absolute; inset: 0; }
+.clock-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+#iosDigitalClock { font-size: 32px; font-weight: 800; line-height: 1; color: #fff; } #iosStatusTag { margin-top: 4px; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #aab1dc; }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.team-grid .staff-card { padding: 12px 8px; font-size: 12.5px; } .team-grid .staff-av { width: 52px; height: 52px; font-size: 24px; } .team-grid .staff-card .btn-block { min-height: 28px; font-size: 12px !important; margin-top: 8px !important; }
+.b-trip .jr small { display: none; } .rate-big { font-size: 34px; font-weight: 700; color: #fff; line-height: 1.1; } .rate-quote { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+.gal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .gal-grid > div { height: 84px !important; border-radius: 10px !important; }
+.value-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 16px 0 24px; padding: 14px 18px; border-radius: 22px; background: rgba(8,10,40,.45); border: 1px solid rgba(255,255,255,.14); color: #eef0ff; }
+.value-strip > div { display: flex; gap: 10px; align-items: center; } .value-strip .ic { width: 28px; height: 28px; color: var(--gold); flex: none; } .value-strip strong { display: block; font-size: 13.5px; } .value-strip small { font-size: 12px; opacity: .75; }
+
+/* ---------- Thanh cuộn dễ dùng trên laptop ---------- */
+.admin-tabs { flex-wrap: wrap; border-radius: 20px; overflow: visible; }
+.qr { flex-wrap: wrap; max-height: 76px; overflow-y: auto; scrollbar-width: thin; }
+.qr button { min-height: 26px !important; font-size: 11.5px !important; }
+.sky-dbg { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 99999999; max-width: 92vw; padding: 8px 14px; border-radius: 10px; background: var(--bad); color: #fff; font-size: 12.5px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sảnh chờ - Sky Service</title>
   <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
@@ -33,55 +34,67 @@
       <div id="cskhBanner" class="cskh-banner" hidden><span id="cskhBannerTxt"></span><button type="button" onclick="chuyenTrang('support', document.querySelector('[data-nav=support]')); cskhMo();">Xem</button></div>
       <div class="hero">
         <svg class="hero-stars" viewBox="0 0 600 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><circle class="tw" cx="165" cy="44" r="1.2" fill="#fff" opacity="0.47"/><circle class="tw" cx="534" cy="30" r="1.2" fill="#fff" opacity="0.48"/><circle class="tw" cx="519" cy="60" r="0.8" fill="#fff" opacity="0.67"/><circle class="tw" cx="295" cy="67" r="0.9" fill="#fff" opacity="0.66"/><circle class="tw" cx="63" cy="63" r="1.5" fill="#fff" opacity="0.74"/><circle class="tw" cx="291" cy="153" r="1.4" fill="#fff" opacity="0.47"/><circle class="tw" cx="373" cy="17" r="1.4" fill="#fff" opacity="0.52"/><circle class="tw" cx="474" cy="42" r="1.4" fill="#fff" opacity="0.74"/><circle class="tw" cx="92" cy="32" r="1.4" fill="#fff" opacity="0.77"/><circle class="tw" cx="450" cy="30" r="1.4" fill="#fff" opacity="0.48"/><circle class="tw" cx="290" cy="164" r="1.0" fill="#fff" opacity="0.79"/><circle class="tw" cx="478" cy="204" r="1.1" fill="#fff" opacity="0.74"/><circle class="tw" cx="232" cy="98" r="1.1" fill="#fff" opacity="0.85"/><circle class="tw" cx="384" cy="26" r="1.4" fill="#fff" opacity="0.71"/><circle class="tw" cx="435" cy="192" r="1.3" fill="#fff" opacity="0.75"/><circle class="tw" cx="297" cy="36" r="1.4" fill="#fff" opacity="0.53"/><circle class="tw" cx="175" cy="44" r="1.8" fill="#fff" opacity="0.66"/><circle class="tw" cx="299" cy="201" r="1.4" fill="#fff" opacity="0.84"/><circle class="tw" cx="420" cy="93" r="1.6" fill="#fff" opacity="0.75"/><circle class="tw" cx="556" cy="210" r="1.3" fill="#fff" opacity="0.87"/><circle class="tw" cx="138" cy="127" r="1.6" fill="#fff" opacity="0.48"/><circle class="tw" cx="418" cy="171" r="1.4" fill="#fff" opacity="0.79"/><circle class="tw" cx="488" cy="78" r="1.6" fill="#fff" opacity="0.89"/><circle class="tw" cx="437" cy="11" r="1.8" fill="#fff" opacity="0.63"/><circle class="tw" cx="59" cy="132" r="0.9" fill="#fff" opacity="0.83"/><circle class="tw" cx="326" cy="195" r="1.1" fill="#fff" opacity="0.65"/><circle class="tw" cx="514" cy="26" r="1.0" fill="#fff" opacity="0.65"/><circle class="tw" cx="402" cy="41" r="1.7" fill="#fff" opacity="0.88"/><circle class="tw" cx="142" cy="186" r="1.3" fill="#fff" opacity="0.63"/><circle class="tw" cx="454" cy="65" r="1.0" fill="#fff" opacity="0.54"/><circle class="tw" cx="378" cy="174" r="1.1" fill="#fff" opacity="0.69"/><circle class="tw" cx="561" cy="52" r="1.1" fill="#fff" opacity="0.45"/><circle class="tw" cx="214" cy="142" r="1.2" fill="#fff" opacity="0.73"/><circle class="tw" cx="324" cy="182" r="1.7" fill="#fff" opacity="0.93"/><path class="tw" d="M520 31Q520 40 529 40Q520 40 520 49Q520 40 511 40Q520 40 520 31Z" fill="#f2b544"/><path class="tw" d="M430 144Q430 150 436 150Q430 150 430 156Q430 150 424 150Q430 150 430 144Z" fill="#f2b544"/><path class="tw" d="M572 113Q572 120 579 120Q572 120 572 127Q572 120 565 120Q572 120 572 113Z" fill="#f2b544"/></svg>
-        <h1>Dịch vụ đồng hành Sky, giá rõ ràng, đặt đơn trong một phút</h1>
-        <p>Chọn gói, đặt lịch và chat trực tiếp với staff ngay trong sảnh. Theo dõi đơn của bạn ở bất kỳ lúc nào.</p>
+        <h1>Cùng bạn trên mọi hành trình</h1>
+        <p>Chọn dịch vụ, tìm người đồng hành và bắt đầu chuyến đi của bạn. Giá rõ ràng, đặt đơn trong một phút, theo dõi ngay trong sảnh.</p>
         <div class="cta">
-          <button type="button" class="btn-gold" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">Xem bảng giá và đặt đơn</button>
+          <button type="button" class="btn-gold" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">Đặt dịch vụ</button>
           <button type="button" class="btn-secondary" onclick="chuyenTrang('orders', null)">Đơn hàng của bạn</button>
         </div>
       </div>
 
-      <div class="lobby-section status-card">
-        <div style="max-width: 440px;">
-          <h3 style="margin: 0 0 6px 0;">🕒 Giờ làm việc hôm nay</h3>
-          <p id="clockShiftDesc" style="margin: 0 0 10px 0; font-size: 14px; color: var(--text-muted);">Đang đồng bộ ca trực từ Admin...</p>
-          <div id="clockStatusPill" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; background: #f1f5f9; color: #64748b;">
-            <span>●</span> <span id="clockStatusTxt">Resting...</span>
-          </div>
-        </div>
-        <div style="position: relative; width: 180px; height: 180px; display: flex; align-items: center; justify-content: center;">
-          <canvas id="iosTimerCanvas" width="180" height="180" style="position: absolute; top:0; left:0;"></canvas>
-          <div style="text-align: center; pointer-events: none; z-index: 2;">
-            <span id="iosDigitalClock" style="font-size: 32px; font-weight: 800; line-height: 1; display: block;">--:--</span>
-            <span id="iosStatusTag" style="font-size: 10px; font-weight: 800; letter-spacing: 1.5px; color: #94a3b8; margin-top: 4px; display: block;">RESTING</span>
-          </div>
-        </div>
+      <div class="bento">
+        <article class="bento-card b-price">
+          <div class="bc-head"><h3>Bảng giá dịch vụ</h3><a onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">Xem tất cả ›</a></div>
+          <div id="homeGia"><p class="empty-note">Đang tải bảng giá...</p></div>
+        </article>
+        <article class="bento-card b-clock">
+          <div class="bc-head"><h3>Lịch hoạt động</h3></div>
+          <p id="clockShiftDesc" style="margin:0 0 10px;font-size:13px;color:var(--muted)">Đang đồng bộ ca trực từ Admin...</p>
+          <div id="clockStatusPill" style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:9999px;font-size:12px;font-weight:700;background:#f1f5f9;color:#64748b;"><span>●</span> <span id="clockStatusTxt">Resting...</span></div>
+          <div class="clock-wrap"><canvas id="iosTimerCanvas" width="180" height="180"></canvas><div class="clock-center"><span id="iosDigitalClock">--:--</span><span id="iosStatusTag">RESTING</span></div></div>
+        </article>
+        <article class="bento-card b-team">
+          <div class="bc-head"><h3>Đội ngũ đồng hành</h3></div>
+          <div id="danhSachTheTreoStaff" class="team-grid"><p class="empty-note">Đang tải danh sách staff...</p></div>
+        </article>
+        <article class="bento-card b-trip">
+          <div class="bc-head"><h3>Hành trình của bạn</h3><a onclick="chuyenTrang('orders', null)">Xem tất cả ›</a></div>
+          <div id="homeJourney"><p class="empty-note">Đang tải...</p></div>
+        </article>
+        <article class="bento-card b-info">
+          <div class="bc-head"><h3>Thông tin và quy định</h3></div>
+          <button type="button" class="info-link" onclick="chuyenTrang('rules', document.querySelector('[data-nav=rules]'))">Quy định dịch vụ <span>›</span></button>
+          <button type="button" class="info-link" onclick="chuyenTrang('rules', document.querySelector('[data-nav=rules]'))">Chính sách hủy đơn <span>›</span></button>
+          <button type="button" class="info-link" onclick="chuyenTrang('profile', document.querySelector('[data-nav=profile]')); taiHoSo(); veLichSu();">Hạng thành viên <span>›</span></button>
+        </article>
+        <article class="bento-card b-rate">
+          <div class="bc-head"><h3>Đánh giá</h3><a onclick="chuyenTrang('feedback', document.querySelector('[data-nav=feedback]'))">Xem ›</a></div>
+          <div id="homeRate"></div>
+        </article>
+        <article class="bento-card b-gallery">
+          <div class="bc-head"><h3>Góc kỷ niệm</h3></div>
+          <div id="pageGalleryBox" class="gal-grid"><p class="empty-note">Đang tải ảnh...</p></div>
+        </article>
       </div>
 
-      <div class="lobby-section">
-        <h2>Đặt dịch vụ như thế nào?</h2>
+      <article class="bento-card" style="margin-bottom:16px">
+        <div class="bc-head"><h3>Đặt dịch vụ như thế nào?</h3></div>
         <ol class="flow">
           <li><strong>Chọn gói</strong>Xem bảng giá và bấm vào gói bạn muốn.</li>
           <li><strong>Điền phiếu</strong>Nhập tên, giờ hẹn, chọn cách thanh toán.</li>
           <li><strong>Staff nhận đơn</strong>Bạn chat trực tiếp với staff trong sảnh.</li>
           <li><strong>Hoàn tất</strong>Xác nhận xong ca và để lại đánh giá.</li>
         </ol>
-      </div>
-
-      <div class="lobby-section">
-        <h2>✨ Giới thiệu Sky Service</h2>
-        <p id="gioiThieuPageTxt" style="line-height: 1.7; color: var(--text-muted); white-space: pre-line;">Chào mừng bạn đến với Sky Service, dịch vụ đồng hành ấm áp tại vương quốc Sky.</p>
-        <h3 style="margin: 24px 0 10px 0;">📸 Góc kỷ niệm</h3>
-        <div id="pageGalleryBox" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px;">
-          <p class="empty-note">Đang tải ảnh...</p>
-        </div>
-      </div>
-
-      <div class="lobby-section">
-        <h2>👥 Đội ngũ staff</h2>
-        <div id="danhSachTheTreoStaff" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;">
-          <p class="empty-note">Đang tải danh sách staff...</p>
-        </div>
+      </article>
+      <article class="bento-card" style="margin-bottom:16px">
+        <div class="bc-head"><h3>Giới thiệu Sky Service</h3></div>
+        <p id="gioiThieuPageTxt" style="margin:0;line-height:1.7;color:var(--muted);white-space:pre-line">Chào mừng bạn đến với Sky Service, dịch vụ đồng hành ấm áp tại vương quốc Sky.</p>
+      </article>
+      <div class="value-strip">
+        <div>✨<span><strong>Dịch vụ đa dạng</strong><small>Uber · Host · Log Acc</small></span></div>
+        <div>💳<span><strong>Thanh toán linh hoạt</strong><small>Tiền · Tim Sky</small></span></div>
+        <div>⚡<span><strong>Theo dõi đơn real-time</strong><small>Minh bạch, rõ ràng</small></span></div>
+        <div>💖<span><strong>Staff đồng hành</strong><small>Luôn bên bạn</small></span></div>
       </div>
     </section>
 
@@ -628,7 +641,8 @@
     }
     var _jb = {};
     function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-    function veBangTienTrinh() {
+    function veBangTienTrinh() { veBangTienTrinh0(); veHomeJourney(); }
+    function veBangTienTrinh0() {
       var box = document.getElementById("journeyBoard"); if (!box) return;
       box.innerHTML = Object.keys(_jb).filter(function(id) { return giaiDoanDon(_jb[id]).s < 3; }).map(function(id) {
         var d = _jb[id];
@@ -1155,10 +1169,10 @@
       document.getElementById("clockShiftDesc").innerText = desc;
       var cx = 90, cy = 90, r = 78, ang = function(h) { return (h / 24) * 2 * Math.PI - Math.PI / 2; };
       ctx.clearRect(0, 0, 180, 180); ctx.lineCap = "round";
-      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.lineWidth = 12; ctx.strokeStyle = "#e5e9f4"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.lineWidth = 12; ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.stroke();
       slots.forEach(function(x) {
         ctx.beginPath(); ctx.arc(cx, cy, r, ang(x.s), ang(x.e), false); ctx.lineWidth = 12;
-        ctx.strokeStyle = (x === inS) ? "#f2b544" : "rgba(47,79,196,0.55)"; ctx.stroke();
+        ctx.strokeStyle = (x === inS) ? "#f2b544" : "rgba(157,179,255,0.85)"; ctx.stroke();
       });
       [0, 6, 12, 18].forEach(function(h) { var a = ang(h); ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 62, cy + Math.sin(a) * 62, 1.8, 0, 2 * Math.PI); ctx.fillStyle = "#b5bcd6"; ctx.fill(); });
       var ca = ang(cur); ctx.beginPath(); ctx.arc(cx + Math.cos(ca) * r, cy + Math.sin(ca) * r, 7, 0, 2 * Math.PI);
@@ -1185,6 +1199,32 @@
       });
     });
 
+    db.ref('cayBangGia').on('value', function(s) {
+      var v = s.val() || {}, min = {};
+      Object.keys(v).forEach(function(k) {
+        var it = v[k], raw = String(it.gia || ""), n = parseInt(raw.replace(/[^0-9]/g, "")) || 0; if (/k/i.test(raw) && !/đ/i.test(raw)) n *= 1000;
+        if (n && (!min[it.mang] || n < min[it.mang])) min[it.mang] = n;
+      });
+      var INFO = { uber: ["⚡", "Uber", "Nhanh và an toàn"], host: ["🌸", "Host", "Đồng hành ấm áp"], logacc: ["🔒", "Log Acc", "Bảo mật tuyệt đối"] };
+      var h = Object.keys(INFO).filter(function(m) { return min[m]; }).map(function(m) {
+        return '<button type="button" class="home-svc svc-' + m + '" onclick="chuyenTrang(\'pricing\', document.querySelector(\'[data-nav=pricing]\'))"><span class="svc-ic">' + INFO[m][0] + '</span><div><strong>' + INFO[m][1] + '</strong><small>' + INFO[m][2] + '</small></div><em>Từ ' + min[m].toLocaleString("vi-VN") + 'đ</em></button>';
+      }).join("");
+      document.getElementById("homeGia").innerHTML = h || '<p class="empty-note">Đang cập nhật bảng giá...</p>';
+    });
+    db.ref('feedbacks').on('value', function(s) {
+      var f = Object.values(s.val() || {}), box = document.getElementById("homeRate");
+      if (!f.length) { box.innerHTML = '<p class="empty-note">Chưa có đánh giá nào.</p>'; return; }
+      var avg = f.reduce(function(a, x) { return a + (x.sao || 0); }, 0) / f.length, last = f[f.length - 1];
+      box.innerHTML = '<div class="rate-big">' + avg.toFixed(1) + ' <span style="color:var(--gold)">★</span></div><small>' + f.length + ' đánh giá</small><p class="rate-quote">“' + escH(String(last.nhanXet || "").slice(0, 90)) + '”</p>';
+    });
+    function veHomeJourney() {
+      var box = document.getElementById("homeJourney"); if (!box) return;
+      var ids = Object.keys(_jb).filter(function(id) { return giaiDoanDon(_jb[id]).s < 3; });
+      if (!ids.length) { box.innerHTML = '<p class="empty-note">Bạn chưa có đơn nào đang chạy. Chọn một gói trong bảng giá để bắt đầu hành trình.</p>'; return; }
+      var d = _jb[ids[0]];
+      box.innerHTML = '<p style="margin:0 0 4px"><strong>' + escH((d.mangDichVu || "").toUpperCase()) + ' - ' + escH(d.cuThe) + '</strong></p>' + veNhanhTienTrinh(d) + '<button type="button" class="btn-secondary" style="margin-top:10px" onclick="chuyenTrang(\'orders\', null)">Chi tiết đơn</button>';
+    }
+    veHomeJourney();
     (function () {
       var S = {}, T = {}, LB = { uber: "Uber", host: "Host", logacc: "Log Acc" };
       function ve() {
@@ -1207,16 +1247,16 @@
       box.innerHTML = "";
       if (!data) return;
       Object.values(data).reverse().forEach(function(fb) {
-        var anhHTML = (fb.anhFeedback && fb.anhFeedback !== "none") 
-          ? `<div style="height:120px; border-radius:10px; overflow:hidden; margin-top:8px;"><img src="${fb.anhFeedback}" style="width:100%; height:100%; object-fit:cover;" onclick="window.open('${fb.anhFeedback}')" title="Xem ảnh"></div>` 
+        var anhHTML = (fb.anhFeedback && /^(data:image\/|https:\/\/)/.test(fb.anhFeedback)) 
+          ? `<a href="${escH(fb.anhFeedback)}" target="_blank" rel="noopener" style="display:block; height:120px; border-radius:10px; overflow:hidden; margin-top:8px;"><img src="${escH(fb.anhFeedback)}" alt="Ảnh đánh giá" style="width:100%; height:100%; object-fit:cover;"></a>` 
           : "";
 
         box.innerHTML += `
           <div class="lobby-section fb-card">
-            <div style="color:#f59e0b; font-size:12px;">${"★".repeat(fb.sao || 5)}</div>
-            <p style="margin:6px 0; font-size:13px;">"${fb.nhanXet}"</p>
+            <div style="color:#f59e0b; font-size:12px;">${"★".repeat(Math.min(5, Math.max(1, parseInt(fb.sao) || 5)))}</div>
+            <p style="margin:6px 0; font-size:13px;">"${escH(fb.nhanXet)}"</p>
             ${anhHTML}
-            <span style="font-size:11px; color:#0284c7; font-weight:bold; display:block; margin-top:6px;">- Khách hàng ${fb.tenKhach}</span>
+            <span style="font-size:11px; color:#0284c7; font-weight:bold; display:block; margin-top:6px;">- Khách hàng ${escH(fb.tenKhach)}</span>
           </div>
         `;
       });

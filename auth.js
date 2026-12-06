@@ -71,9 +71,31 @@ window.skyKhach = (function () {
     if (!/lobby|order/i.test(location.pathname)) return;
     firebase.auth().onAuthStateChanged(function (u) {
       if (u) return xong();
-      if (!dang) { dang = true; firebase.auth().signInAnonymously().catch(function (e) { console.error('Đăng nhập ẩn danh lỗi', e); }); }
+      if (!dang) { dang = true; firebase.auth().signInAnonymously().catch(function (e) { console.error('Đăng nhập ẩn danh lỗi', e); window.skyKhach.loi = e.code || e.message; }); }
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   return { sanSang: function (cb) { ready ? cb() : q.push(cb); }, uid: function () { var u = firebase.auth().currentUser; return u ? u.uid : null; } };
+})();
+
+/* Chẩn đoán: khi Firebase từ chối quyền đọc/ghi, hiện thông báo nhỏ kèm đường dẫn. Tắt: localStorage.sky_debug = '0' */
+(function () {
+  try {
+    var QP = firebase.database.Query.prototype, RP = firebase.database.Reference.prototype, on0 = QP.on, last = {};
+    function bao(loai, ref, e) {
+      if (!e || !(e.code === 'PERMISSION_DENIED' || /permission_denied/i.test(e.message || ''))) return;
+      var p = String(ref).replace(/^https?:\/\/[^/]+/, ''), now = Date.now();
+      console.error('[Firebase] Không có quyền ' + loai + ' ' + p, e);
+      if (localStorage.getItem('sky_debug') === '0' || (last[p] && now - last[p] < 10000)) return; last[p] = now;
+      var d = document.createElement('div'); d.className = 'sky-dbg'; d.textContent = 'Không có quyền ' + loai + ': ' + p;
+      document.body.appendChild(d); setTimeout(function () { d.remove(); }, 8000);
+    }
+    QP.on = function (ev, cb, cancel, ctx) {
+      var self = this; if (cancel === undefined) cancel = function (e) { bao('đọc', self, e); };
+      return on0.call(this, ev, cb, cancel, ctx);
+    };
+    ['set', 'update', 'remove'].forEach(function (n) {
+      var f = RP[n]; RP[n] = function () { var self = this, p = f.apply(this, arguments); if (p && p.catch) p.catch(function (e) { bao('ghi', self, e); }); return p; };
+    });
+  } catch (e) { console.warn('[auth] chẩn đoán lỗi', e); }
 })();
