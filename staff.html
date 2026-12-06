@@ -305,7 +305,7 @@
         var moBongBong = false;
         if (dh.daNhan && dh.staffNhan === iconCuaToi) {
           if (dh.thanhToan === "Tim_Sky") {
-            if (!dh.daHoanTatTim) moBongBong = true;
+            if (!(dh.daHoanTatTim && dh.trangThai === "hoan_thanh")) moBongBong = true;
           } else {
             if (dh.trangThai !== "hoan_thanh") moBongBong = true;
           }
@@ -407,7 +407,7 @@
           dongChatStaff(); 
           return; 
         }
-        if (don.thanhToan === "Tim_Sky" && don.daHoanTatTim) {
+        if (don.thanhToan === "Tim_Sky" && don.daHoanTatTim && don.trangThai === "hoan_thanh") {
           dongChatStaff();
           return;
         }
@@ -575,9 +575,9 @@
       if (d.khachHoanThanh) {
         if (!confirm("Khách đã báo hoàn thành. Bạn xác nhận đã hoàn thành dịch vụ?")) return;
         var up = { staffHoanThanh: true, thoiGianHoanThanh: Date.now() };
-        if (!tim) up.trangThai = "hoan_thanh";
+        var xong = !tim || d.daHoanTatTim; if (xong) up.trangThai = "hoan_thanh";
         ref.update(up); msg("Staff đã xác nhận hoàn thành dịch vụ.");
-        if (tim) alert("Đã xác nhận. Khi khách chọn số Tim mỗi ngày, ô xác nhận nhận Tim sẽ hiện ra ở đây.");
+        if (!xong) alert("Đã xác nhận. Khi khách chọn số Tim mỗi ngày, ô xác nhận nhận Tim sẽ hiện ra ở đây.");
         else { alert("Đơn đã hoàn tất!"); dongChatStaff(); }
       } else {
         if (!confirm("Báo đã hoàn thành dịch vụ? Đơn chỉ kết thúc khi khách cũng xác nhận.")) return;

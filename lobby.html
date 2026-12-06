@@ -583,7 +583,7 @@
 
     function giaiDoanDon(don) {
       var tim = don.thanhToan === "Tim_Sky";
-      var tong = parseInt((don.giaNiemYet || "2").replace(/[^0-9]/g, "")) || 2, nhan = don.timDaNhan || 0;
+      var tong = parseInt((don.giaNiemYet || "2").replace(/[^0-9]/g, "")), nhan = don.timDaNhan || 0; if (isNaN(tong)) tong = 2;
       if (don.trangThai === "hoan_thanh" && (!tim || don.daHoanTatTim)) return { s: 3, note: "Đơn đã hoàn tất. Cảm ơn bạn!" };
       if (!don.daNhan) {
         var dd = don.staffChiDinhTen, mo = !dd || Date.now() - (don.thoiGianTao || 0) >= 900000;
@@ -669,7 +669,7 @@
 
           // PHÂN NHÁNH 3 CỘT:
           if (don.trangThai === "hoan_thanh") {
-            if ((don.thanhToan !== "Tim_Sky" && don.daDanhGia) || (don.thanhToan === "Tim_Sky" && don.daHoanTatTim)) {
+            if ((don.thanhToan !== "Tim_Sky" && don.daDanhGia) || (don.thanhToan === "Tim_Sky" && don.daHoanTatTim && don.trangThai === "hoan_thanh" && don.daDanhGia)) {
               delete danhSachDonDangChayKhach[orderId];
             } else {
               danhSachDonDangChayKhach[orderId] = don;
@@ -851,7 +851,7 @@
           return; 
         }
         // ĐƠN TIM HOÀN TẤT ĐỦ TIM -> TỰ ĐỘNG ĐÓNG CHAT
-        if (don.thanhToan === "Tim_Sky" && don.daHoanTatTim) {
+        if (don.thanhToan === "Tim_Sky" && don.daHoanTatTim && don.trangThai === "hoan_thanh" && don.daDanhGia) {
           dongChatKhach();
           return;
         }
@@ -975,7 +975,7 @@
       if (d.staffHoanThanh) {
         if (!confirm("Staff báo đã hoàn thành dịch vụ. Bạn xác nhận đã nhận đủ dịch vụ?")) return;
         var up = { khachHoanThanh: true, thoiGianHoanThanh: Date.now() };
-        if (d.thanhToan !== "Tim_Sky") up.trangThai = "hoan_thanh";
+        if (d.thanhToan !== "Tim_Sky" || d.daHoanTatTim) up.trangThai = "hoan_thanh";
         db.ref('donHangSky/' + id).update(up); msg("Khách đã xác nhận hoàn thành dịch vụ.");
       } else {
         if (!confirm("Gửi yêu cầu hoàn thành cho staff? Đơn chỉ kết thúc khi cả hai bên cùng xác nhận.")) return;
