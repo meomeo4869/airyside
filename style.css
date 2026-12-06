@@ -459,3 +459,11 @@ body.lobby-layout .page-title { color: #fff; } body.lobby-layout .page-sub { col
 .qr { flex-wrap: wrap; max-height: 76px; overflow-y: auto; scrollbar-width: thin; }
 .qr button { min-height: 26px !important; font-size: 11.5px !important; }
 .sky-dbg { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 99999999; max-width: 92vw; padding: 8px 14px; border-radius: 10px; background: var(--bad); color: #fff; font-size: 12.5px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+
+/* ---------- Trang chủ thu gọn + bảng hạng có màu ---------- */
+.b-clock, .b-team, .b-trip { grid-column: span 4; }
+.gal-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); } .gal-grid > div { height: 110px !important; } .gal-grid:has(p) { display: none; }
+.hs-row.bac-qua strong, .hs-row.bac-qua > div span { color: #a3a9c2; font-weight: 500; } .hs-row.bac-qua .ov-tag { background: #f1f2f7; color: #a3a9c2; }
+.hs-row.bac-now { margin: 4px -12px; padding: 10px 12px; border-radius: 12px; border-bottom-color: transparent; background: #fff6dc; box-shadow: inset 4px 0 0 var(--gold); }
+.hs-row.bac-now strong em { margin-left: 8px; padding: 2px 8px; border-radius: 9999px; background: var(--gold); color: var(--ink); font-size: 11.5px; font-style: normal; }
+.hs-row.bac-sau strong { font-weight: 800; color: var(--ink); } .hs-row.bac-sau > div span { color: var(--ink); } .hs-row.bac-sau .ov-tag { background: #e8ebfa; color: var(--ink); font-weight: 600; }

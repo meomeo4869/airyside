@@ -43,10 +43,6 @@
       </div>
 
       <div class="bento">
-        <article class="bento-card b-price">
-          <div class="bc-head"><h3>Bảng giá dịch vụ</h3><a onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">Xem tất cả ›</a></div>
-          <div id="homeGia"><p class="empty-note">Đang tải bảng giá...</p></div>
-        </article>
         <article class="bento-card b-clock">
           <div class="bc-head"><h3>Lịch hoạt động</h3></div>
           <p id="clockShiftDesc" style="margin:0 0 10px;font-size:13px;color:var(--muted)">Đang đồng bộ ca trực từ Admin...</p>
@@ -61,41 +57,12 @@
           <div class="bc-head"><h3>Hành trình của bạn</h3><a onclick="chuyenTrang('orders', null)">Xem tất cả ›</a></div>
           <div id="homeJourney"><p class="empty-note">Đang tải...</p></div>
         </article>
-        <article class="bento-card b-info">
-          <div class="bc-head"><h3>Thông tin và quy định</h3></div>
-          <button type="button" class="info-link" onclick="chuyenTrang('rules', document.querySelector('[data-nav=rules]'))">Quy định dịch vụ <span>›</span></button>
-          <button type="button" class="info-link" onclick="chuyenTrang('rules', document.querySelector('[data-nav=rules]'))">Chính sách hủy đơn <span>›</span></button>
-          <button type="button" class="info-link" onclick="chuyenTrang('profile', document.querySelector('[data-nav=profile]')); taiHoSo(); veLichSu();">Hạng thành viên <span>›</span></button>
-        </article>
-        <article class="bento-card b-rate">
-          <div class="bc-head"><h3>Đánh giá</h3><a onclick="chuyenTrang('feedback', document.querySelector('[data-nav=feedback]'))">Xem ›</a></div>
-          <div id="homeRate"></div>
-        </article>
-        <article class="bento-card b-gallery">
-          <div class="bc-head"><h3>Góc kỷ niệm</h3></div>
-          <div id="pageGalleryBox" class="gal-grid"><p class="empty-note">Đang tải ảnh...</p></div>
-        </article>
       </div>
-
-      <article class="bento-card" style="margin-bottom:16px">
-        <div class="bc-head"><h3>Đặt dịch vụ như thế nào?</h3></div>
-        <ol class="flow">
-          <li><strong>Chọn gói</strong>Xem bảng giá và bấm vào gói bạn muốn.</li>
-          <li><strong>Điền phiếu</strong>Nhập tên, giờ hẹn, chọn cách thanh toán.</li>
-          <li><strong>Staff nhận đơn</strong>Bạn chat trực tiếp với staff trong sảnh.</li>
-          <li><strong>Hoàn tất</strong>Xác nhận xong ca và để lại đánh giá.</li>
-        </ol>
-      </article>
       <article class="bento-card" style="margin-bottom:16px">
         <div class="bc-head"><h3>Giới thiệu Sky Service</h3></div>
         <p id="gioiThieuPageTxt" style="margin:0;line-height:1.7;color:var(--muted);white-space:pre-line">Chào mừng bạn đến với Sky Service, dịch vụ đồng hành ấm áp tại vương quốc Sky.</p>
+        <div id="pageGalleryBox" class="gal-grid" style="margin-top:12px"></div>
       </article>
-      <div class="value-strip">
-        <div>✨<span><strong>Dịch vụ đa dạng</strong><small>Uber · Host · Log Acc</small></span></div>
-        <div>💳<span><strong>Thanh toán linh hoạt</strong><small>Tiền · Tim Sky</small></span></div>
-        <div>⚡<span><strong>Theo dõi đơn real-time</strong><small>Minh bạch, rõ ràng</small></span></div>
-        <div>💖<span><strong>Staff đồng hành</strong><small>Luôn bên bạn</small></span></div>
-      </div>
     </section>
 
     <section id="tab-pricing" class="lobby-page" style="display: none;">
@@ -795,16 +762,23 @@
         alert("Chúc mừng! Bạn đã lên hạng " + b[1] + " và nhận voucher " + veQuaHang(b[2]) + " cho đơn kế tiếp.");
       });
     }
+    function veBac(n) {
+      var cur = 0; BAC.forEach(function(b, k) { if (n >= b[0]) cur = k; });
+      document.getElementById("hsBac").innerHTML = BAC.map(function(b, k) {
+        var c = k < cur ? "bac-qua" : (k === cur ? "bac-now" : "bac-sau");
+        return '<div class="hs-row ' + c + '"><div><strong>' + b[1] + (k === cur ? ' <em>Hạng hiện tại</em>' : '') + '</strong><span>' + (b[0] ? "Từ " + b[0] + " đơn hoàn tất" : "Khi bắt đầu") + '</span></div><span class="ov-tag">' + (b[2] ? "Quà lên hạng: voucher " + veQuaHang(b[2]) : "Chưa có quà") + '</span></div>';
+      }).join("");
+    }
     function taiHoSo() {
+      veBac(0);
       var em = document.getElementById("hsEmail"), box = document.getElementById("hsInfo");
       if (!em.value) em.value = localStorage.getItem("sky_email") || "";
-      document.getElementById("hsBac").innerHTML = BAC.map(function(b) { return '<div class="hs-row"><div><strong>' + b[1] + '</strong><span>' + (b[0] ? "Từ " + b[0] + " đơn hoàn tất" : "Khi bắt đầu") + '</span></div><span class="ov-tag">' + (b[2] ? "Quà lên hạng: voucher " + veQuaHang(b[2]) : "Chưa có quà") + '</span></div>'; }).join("");
-      var e = em.value.trim().toLowerCase(); if (!e) { box.innerHTML = ""; return; }
+            var e = em.value.trim().toLowerCase(); if (!e) { box.innerHTML = ""; return; }
       localStorage.setItem("sky_email", e);
       db.ref("thanhVienSky/" + e.replace(/\./g, "_")).once("value").then(function(s) {
         var m = s.val();
         if (!m) { box.innerHTML = '<p class="empty-note">Chưa có hồ sơ cho Gmail này. Hồ sơ được tạo sau đơn hoàn tất đầu tiên.</p>'; return; }
-        var n = m.soDonDaDat || 0, i = 0; BAC.forEach(function(b, k) { if (n >= b[0]) i = k; });
+        var n = m.soDonDaDat || 0, i = 0; veBac(n); BAC.forEach(function(b, k) { if (n >= b[0]) i = k; });
         var nx = BAC[i + 1], pct = nx ? Math.round((n - BAC[i][0]) / (nx[0] - BAC[i][0]) * 100) : 100, u = "Chưa có ưu đãi riêng";
         if (m.uuDaiRieng && !m.uuDaiRieng.daDung && m.uuDaiRieng.giaTri > 0) {
           var uv = m.uuDaiRieng; u = uv.loai === "tim" ? "Giảm " + uv.giaTri + " Tim" : (uv.loai === "hang" ? "Giảm " + veQuaHang(uv.giaTri) : "Giảm " + Number(uv.giaTri).toLocaleString("vi-VN") + "đ");
@@ -1199,24 +1173,6 @@
       });
     });
 
-    db.ref('cayBangGia').on('value', function(s) {
-      var v = s.val() || {}, min = {};
-      Object.keys(v).forEach(function(k) {
-        var it = v[k], raw = String(it.gia || ""), n = parseInt(raw.replace(/[^0-9]/g, "")) || 0; if (/k/i.test(raw) && !/đ/i.test(raw)) n *= 1000;
-        if (n && (!min[it.mang] || n < min[it.mang])) min[it.mang] = n;
-      });
-      var INFO = { uber: ["⚡", "Uber", "Nhanh và an toàn"], host: ["🌸", "Host", "Đồng hành ấm áp"], logacc: ["🔒", "Log Acc", "Bảo mật tuyệt đối"] };
-      var h = Object.keys(INFO).filter(function(m) { return min[m]; }).map(function(m) {
-        return '<button type="button" class="home-svc svc-' + m + '" onclick="chuyenTrang(\'pricing\', document.querySelector(\'[data-nav=pricing]\'))"><span class="svc-ic">' + INFO[m][0] + '</span><div><strong>' + INFO[m][1] + '</strong><small>' + INFO[m][2] + '</small></div><em>Từ ' + min[m].toLocaleString("vi-VN") + 'đ</em></button>';
-      }).join("");
-      document.getElementById("homeGia").innerHTML = h || '<p class="empty-note">Đang cập nhật bảng giá...</p>';
-    });
-    db.ref('feedbacks').on('value', function(s) {
-      var f = Object.values(s.val() || {}), box = document.getElementById("homeRate");
-      if (!f.length) { box.innerHTML = '<p class="empty-note">Chưa có đánh giá nào.</p>'; return; }
-      var avg = f.reduce(function(a, x) { return a + (x.sao || 0); }, 0) / f.length, last = f[f.length - 1];
-      box.innerHTML = '<div class="rate-big">' + avg.toFixed(1) + ' <span style="color:var(--gold)">★</span></div><small>' + f.length + ' đánh giá</small><p class="rate-quote">“' + escH(String(last.nhanXet || "").slice(0, 90)) + '”</p>';
-    });
     function veHomeJourney() {
       var box = document.getElementById("homeJourney"); if (!box) return;
       var ids = Object.keys(_jb).filter(function(id) { return giaiDoanDon(_jb[id]).s < 3; });
