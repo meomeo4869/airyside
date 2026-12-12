@@ -660,9 +660,13 @@
               var d = list[x]; if (d.staffNhan !== iconCuaToi) return;
               if (d.trangThai === "hoan_thanh") xong++; else if (d.daNhan && !(d.khachHoanThanh && d.staffHoanThanh)) ban = true;
             });
-            var st = { sao: n ? Math.round(tong / n * 10) / 10 : 0, soDanhGia: n, soDon: xong, ban: ban }, j = JSON.stringify(st);
-            if (j === window._tkCu) return; window._tkCu = j; st.capNhat = Date.now();
-            return db.ref("thongKeStaff/" + key).set(st);
+            var st = { sao: n ? Math.round(tong / n * 10) / 10 : 0, soDanhGia: n, soDon: xong, ban: ban }, j = JSON.stringify(st), dangLam = 0;
+            Object.keys(list).forEach(function(x) { var d = list[x]; if (d.staffNhan === iconCuaToi && d.trangThai !== "hoan_thanh") dangLam++; });
+            var el = document.getElementById("staffStat");
+            if (!el) { el = document.createElement("p"); el.id = "staffStat"; el.className = "hint"; el.style.margin = "4px 0 0"; document.getElementById("staffHello").after(el); }
+            el.textContent = "Đã hoàn tất " + xong + " đơn · Đang làm " + dangLam + " đơn" + (n ? " · Điểm " + st.sao + " (" + n + " đánh giá)" : "");
+            if (j === window._tkCu) return; st.capNhat = Date.now();
+            return db.ref("thongKeStaff/" + key).set(st).then(function() { window._tkCu = j; });
           });
         });
       }, 3000);
