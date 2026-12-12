@@ -467,3 +467,7 @@ body.lobby-layout .page-title { color: #fff; } body.lobby-layout .page-sub { col
 .hs-row.bac-now { margin: 4px -12px; padding: 10px 12px; border-radius: 12px; border-bottom-color: transparent; background: #fff6dc; box-shadow: inset 4px 0 0 var(--gold); }
 .hs-row.bac-now strong em { margin-left: 8px; padding: 2px 8px; border-radius: 9999px; background: var(--gold); color: var(--ink); font-size: 11.5px; font-style: normal; }
 .hs-row.bac-sau strong { font-weight: 800; color: var(--ink); } .hs-row.bac-sau > div span { color: var(--ink); } .hs-row.bac-sau .ov-tag { background: #e8ebfa; color: var(--ink); font-weight: 600; }
+
+/* ---------- Lịch ca và trạng thái staff ---------- */
+.ca-lam { transition: background .15s; } .ca-ranh { background: #e8f6ff; color: #0284c7; font-weight: 700; } .ca-ban { background: #fee2e2; color: #991b1b; } .ca-trong { color: var(--muted); }
+.st-badge.off { background: #eceef6; color: #5b6485; }

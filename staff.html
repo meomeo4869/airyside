@@ -52,7 +52,8 @@
 
     <section id="st-shift" class="schedule-table-wrap staff-tab" style="display:none; padding: 22px;">
       <h2 style="margin-top:0">🕒 Lịch đăng ký ca làm việc</h2>
-      <p class="page-sub">Bấm vào ô ca của bạn để đổi trạng thái: Trống, Rảnh, Bận.</p>
+      <p class="page-sub">Chọn ngày rồi bấm vào ô ca của bạn để đổi trạng thái: Trống, Rảnh, Bận. Sảnh sẽ hiển thị theo lịch này.</p>
+      <input type="date" id="lichNgay" aria-label="Ngày" style="max-width:200px">
       <div class="table-responsive">
         <table class="schedule-table" id="bangLich">
           <thead><tr><th>Staff / Ca</th><th>18:00 - 20:00</th><th>20:00 - 22:00</th><th>22:00 - 24:00</th></tr></thead>
@@ -212,40 +213,33 @@
       }
     });
 
-    // 2. Lịch đăng ký ca làm việc
-    db.ref('danhSachStaff').on('value', function(snapshot) {
-      var staffList = snapshot.val(), tbody = document.getElementById("tbodyLichStaff");
+    // 2. Lịch đăng ký ca làm việc (lưu lên Firebase để sảnh hiển thị đúng trạng thái)
+    var _ds = {}, TEN_CA = { ranh: "Rảnh ✨", ban: "Bận", trong: "Trống" };
+    function homNayIso() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+    function veBangLich() {
+      var tbody = document.getElementById("tbodyLichStaff"), ngay = document.getElementById("lichNgay").value || homNayIso();
       tbody.innerHTML = "";
-      if (!staffList) return;
-
-      Object.keys(staffList).forEach(function(k) {
-        var st = staffList[k];
-        var isMe = (st.ten === myStaffName);
-        var clickAttr = isMe ? 'onclick="doiTrangThaiCa(this)" style="cursor:pointer;"' : 'style="opacity:0.6; cursor:not-allowed;"';
-
-        tbody.innerHTML += `
-          <tr>
-            <td><strong>${st.ten} ${st.icon || "🌸"}</strong></td>
-            <td class="ca-lam" ${clickAttr}>Trống</td>
-            <td class="ca-lam" ${clickAttr}>Trống</td>
-            <td class="ca-lam" ${clickAttr}>Trống</td>
-          </tr>
-        `;
+      Object.keys(_ds).forEach(function(k) {
+        var st = _ds[k], isMe = st.ten === myStaffName, lich = (st.lichCa && st.lichCa[ngay]) || {}, tr = tbody.insertRow(), c0 = tr.insertCell(), s = document.createElement("strong");
+        s.textContent = st.ten + " " + (st.icon || "🌸"); c0.appendChild(s);
+        for (var i = 0; i < 3; i++) {
+          var c = tr.insertCell(), tt = lich[i] || "trong"; c.className = "ca-lam ca-" + tt; c.textContent = TEN_CA[tt];
+          if (isMe) { c.style.cursor = "pointer"; c.setAttribute("data-i", i); c.setAttribute("data-s", tt); c.onclick = function() { doiTrangThaiCa(this); }; } else c.style.opacity = "0.6";
+        }
       });
-    });
-
-    function doiTrangThaiCa(cell) {
-      if (cell.innerHTML === "Trống") {
-        cell.style.background = "#ffffff"; cell.style.color = "#0284c7"; cell.style.fontWeight = "bold";
-        cell.innerHTML = "Rảnh ✨";
-      } else if (cell.innerHTML.includes("Rảnh")) {
-        cell.style.background = "#fee2e2"; cell.style.color = "#991b1b"; cell.style.fontWeight = "normal";
-        cell.innerHTML = "Bận";
-      } else {
-        cell.style.background = "rgba(255,255,255,0.45)"; cell.style.color = "inherit"; cell.style.fontWeight = "normal";
-        cell.innerHTML = "Trống";
-      }
     }
+    db.ref('danhSachStaff').on('value', function(snapshot) { _ds = snapshot.val() || {}; veBangLich(); });
+    function doiTrangThaiCa(cell) {
+      var u = firebase.auth().currentUser; if (!u) return;
+      var ngay = document.getElementById("lichNgay").value || homNayIso(), i = cell.getAttribute("data-i"), cur = cell.getAttribute("data-s");
+      var nx = cur === "trong" ? "ranh" : (cur === "ranh" ? "ban" : "trong");
+      db.ref("staffUid/" + u.uid).once("value").then(function(s) {
+        var key = s.val(); if (!key) { alert("Tài khoản này chưa liên kết với hồ sơ staff."); return; }
+        db.ref("danhSachStaff/" + key + "/lichCa/" + ngay + "/" + i).set(nx === "trong" ? null : nx);
+      });
+    }
+    document.getElementById("lichNgay").value = homNayIso();
+    document.getElementById("lichNgay").addEventListener("change", veBangLich);
 
     // 3. Lịch tháng chấm công realtime
     function dungLichThangRealtime() {
@@ -641,7 +635,7 @@
     setInterval(function () { if (window._lastSnap && window._veDon) window._veDon(window._lastSnap); }, 60000);
     var MOC_DIEM = 1796269998445, BAC = [[0, "Tân binh", 0], [3, "Đồng hành", 3000], [10, "Thân thiết", 6000], [25, "Tri kỷ", 10000]];
     function capNhatThongKeVaDiem(list) {
-      if (!list) return;
+      list = list || {};
       Object.keys(list).forEach(function(k) {
         var d = list[k];
         if (d.trangThai === "hoan_thanh" && !d.daTinhDiem && d.emailKey && (d.thoiGianHoanThanh || 0) > MOC_DIEM) {
@@ -650,26 +644,25 @@
       });
       clearTimeout(window._tkT);
       window._tkT = setTimeout(function() {
-        var u = firebase.auth().currentUser; if (!u) return;
-        db.ref("staffUid/" + u.uid).once("value").then(function(s) {
-          var key = s.val(); if (!key) return;
-          return db.ref("feedbacks").once("value").then(function(f) {
-            var fb = f.val() || {}, tong = 0, n = 0, xong = 0, ban = false;
-            Object.keys(fb).forEach(function(x) { if (fb[x].staffPhuTrach === myStaffName) { tong += fb[x].sao || 0; n++; } });
-            Object.keys(list).forEach(function(x) {
-              var d = list[x]; if (d.staffNhan !== iconCuaToi) return;
-              if (d.trangThai === "hoan_thanh") xong++; else if (d.daNhan && !(d.khachHoanThanh && d.staffHoanThanh)) ban = true;
-            });
-            var st = { sao: n ? Math.round(tong / n * 10) / 10 : 0, soDanhGia: n, soDon: xong, ban: ban }, j = JSON.stringify(st), dangLam = 0;
-            Object.keys(list).forEach(function(x) { var d = list[x]; if (d.staffNhan === iconCuaToi && d.trangThai !== "hoan_thanh") dangLam++; });
-            var el = document.getElementById("staffStat");
-            if (!el) { el = document.createElement("p"); el.id = "staffStat"; el.className = "hint"; el.style.margin = "4px 0 0"; document.getElementById("staffHello").after(el); }
-            el.textContent = "Đã hoàn tất " + xong + " đơn · Đang làm " + dangLam + " đơn" + (n ? " · Điểm " + st.sao + " (" + n + " đánh giá)" : "");
-            if (j === window._tkCu) return; st.capNhat = Date.now();
+        db.ref("feedbacks").once("value").then(function(f) {
+          var fb = f.val() || {}, tong = 0, n = 0, xong = 0, ban = false, dangLam = 0;
+          Object.keys(fb).forEach(function(x) { if (fb[x].staffPhuTrach === myStaffName) { tong += fb[x].sao || 0; n++; } });
+          Object.keys(list).forEach(function(x) {
+            var d = list[x]; if (d.staffNhan !== iconCuaToi) return;
+            if (d.trangThai === "hoan_thanh") xong++; else { dangLam++; if (d.daNhan && !(d.khachHoanThanh && d.staffHoanThanh)) ban = true; }
+          });
+          var st = { sao: n ? Math.round(tong / n * 10) / 10 : 0, soDanhGia: n, soDon: xong, ban: ban };
+          var el = document.getElementById("staffStat");
+          if (!el) { el = document.createElement("p"); el.id = "staffStat"; el.className = "hint"; el.style.margin = "4px 0 0"; document.getElementById("staffHello").after(el); }
+          el.textContent = "Đã hoàn tất " + xong + " đơn · Đang làm " + dangLam + " đơn" + (n ? " · Điểm " + st.sao + " (" + n + " đánh giá)" : "");
+          var u = firebase.auth().currentUser; if (!u) return;
+          return db.ref("staffUid/" + u.uid).once("value").then(function(s) {
+            var key = s.val(); if (!key) { el.textContent += " (tài khoản chưa liên kết hồ sơ staff, không ghi được thống kê)"; return; }
+            var j = JSON.stringify(st); if (j === window._tkCu) return; st.capNhat = Date.now();
             return db.ref("thongKeStaff/" + key).set(st).then(function() { window._tkCu = j; });
           });
         });
-      }, 3000);
+      }, 1500);
     }
     function tinhDiem(k, ek) {
       db.ref("thanhVienSky/" + ek + "/soDonDaDat").transaction(function(c) { return (c || 0) + 1; }, function(err, ok, snap) {

@@ -1182,20 +1182,31 @@
     }
     veHomeJourney();
     (function () {
-      var S = {}, T = {}, LB = { uber: "Uber", host: "Host", logacc: "Log Acc" };
+      var S = {}, T = {}, F = {}, LB = { uber: "Uber", host: "Host", logacc: "Log Acc" }, CA = [18, 20, 22];
+      function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+      function trangThai(st, t) {
+        if (t.ban) return ["busy", "Đang làm đơn"];
+        var now = new Date(), h = now.getHours(), lich = (st.lichCa && st.lichCa[iso(now)]) || {}, i = (h >= 18 && h < 24) ? Math.floor((h - 18) / 2) : -1;
+        if (i >= 0) { if (lich[i] === "ranh") return ["ready", "Sẵn sàng"]; if (lich[i] === "ban") return ["busy", "Bận"]; }
+        for (var j = 0; j < 3; j++) { if (lich[j] === "ranh" && CA[j] > h) return ["off", "Rảnh từ " + CA[j] + ":00"]; }
+        return ["off", "Nghỉ"];
+      }
       function ve() {
         var box = document.getElementById("danhSachTheTreoStaff"); box.innerHTML = "";
         var ks = Object.keys(S); if (!ks.length) { box.innerHTML = '<p class="empty-note">Chưa có staff nào.</p>'; return; }
         ks.forEach(function (k) {
-          var st = S[k], t = T[k] || {}, nf = t.soDanhGia || 0;
+          var st = S[k], t = T[k] || {}, rs = 0, rn = 0, tt = trangThai(st, t);
+          Object.keys(F).forEach(function (x) { if (F[x].staffPhuTrach === st.ten) { rs += F[x].sao || 0; rn++; } });
           var chips = (st.kyNang || []).map(function (m) { return '<span class="chip-svc svc-' + escH(m) + '">' + (LB[m] || escH(m)) + '</span>'; }).join("");
           box.innerHTML += '<div class="lobby-section staff-card"><div class="staff-av">' + escH(st.icon || "🌸") + '</div><strong style="font-size:16px">' + escH(st.ten) + '</strong><div>' + chips + '</div>' +
-            '<span class="st-badge ' + (t.ban ? "busy" : "ready") + '">' + (t.ban ? "Đang bận" : "Sẵn sàng") + '</span>' +
-            '<div class="st-meta"><span>⭐ ' + (nf ? t.sao + " (" + nf + ")" : "Chưa có đánh giá") + '</span><span>📦 ' + (t.soDon || 0) + ' đơn</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="order.html?staff=' + encodeURIComponent(st.icon || "") + '">Đặt cùng ' + escH(st.ten) + '</a></div>';
+            '<span class="st-badge ' + tt[0] + '">' + tt[1] + '</span>' +
+            '<div class="st-meta"><span>⭐ ' + (rn ? (Math.round(rs / rn * 10) / 10) + " (" + rn + ")" : "Chưa có đánh giá") + '</span><span>📦 ' + (t.soDon || 0) + ' đơn</span></div><a class="btn btn-secondary btn-block" style="margin-top:12px" href="order.html?staff=' + encodeURIComponent(st.icon || "") + '">Đặt cùng ' + escH(st.ten) + '</a></div>';
         });
       }
       db.ref('danhSachStaff').on('value', function (s) { S = s.val() || {}; ve(); });
       db.ref('thongKeStaff').on('value', function (s) { T = s.val() || {}; ve(); });
+      db.ref('feedbacks').on('value', function (s) { F = s.val() || {}; ve(); });
+      setInterval(ve, 60000);
     })();
 
     db.ref('feedbacks').on('value', function(snap) {
