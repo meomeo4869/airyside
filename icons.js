@@ -32,13 +32,15 @@
     heart: 'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',
     edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
     trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',
-    wait: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9'
+    wait: 'M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9',
+    home: 'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
+    user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'
   };
   var E = { '☁': 'cloud', '✨': 'spark', '⚡': 'bolt', '🌸': 'flower', '🔒': 'lock', '📑': 'receipt', '📋': 'receipt', '📦': 'box',
     '⭐': 'star', '🚩': 'flag', '💬': 'chat', '🔔': 'bell', '🕒': 'clock', '⏰': 'clock', '🌳': 'tag', '📜': 'doc', '📢': 'mega',
     '📧': 'mail', '💳': 'card', '⛔': 'ban', '👥': 'users', '🌐': 'globe', '➕': 'plus', '🎉': 'done', '🚀': 'arrow',
     '🛡': 'shield', '✔': 'check', '✅': 'check', '➤': 'send', '📅': 'cal', '🗓': 'cal', '📸': 'camera', '💖': 'heart', '💗': 'heart',
-    '❤': 'heart', '✏': 'edit', '🗑': 'trash', '⏳': 'wait' };
+    '❤': 'heart', '✏': 'edit', '🗑': 'trash', '⏳': 'wait', '🏠': 'home', '👤': 'user' };
   var re = new RegExp('(' + Object.keys(E).join('|') + ')\\uFE0F?', 'g');
   function svg(n) {
     var i = document.createElement('i');
@@ -90,3 +92,6 @@
 
 /* Nạp kênh Hỗ trợ khách hàng (cskh.js). */
 (function () { var s = document.createElement('script'); s.src = 'cskh.js?v=1'; document.body.appendChild(s); })();
+
+/* Nạp cảnh bầu trời nền cho sảnh (scene.js). */
+(function () { var s = document.createElement('script'); s.src = 'scene.js?v=1'; document.body.appendChild(s); })();

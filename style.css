@@ -471,3 +471,49 @@ body.lobby-layout .page-title { color: #fff; } body.lobby-layout .page-sub { col
 /* ---------- Lịch ca và trạng thái staff ---------- */
 .ca-lam { transition: background .15s; } .ca-ranh { background: #e8f6ff; color: #0284c7; font-weight: 700; } .ca-ban { background: #fee2e2; color: #991b1b; } .ca-trong { color: var(--muted); }
 .st-badge.off { background: #eceef6; color: #5b6485; }
+
+/* ================= Cảnh bầu trời nền ================= */
+#skyScene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.aur { position: absolute; width: 70vw; height: 42vh; border-radius: 50%; filter: blur(70px); opacity: .5; mix-blend-mode: screen; animation: aurMove 22s ease-in-out infinite alternate; }
+.aur.a1 { left: -10vw; top: 6vh; background: linear-gradient(90deg, #4cc9f0, #7b5cff 60%, transparent); }
+.aur.a2 { right: -15vw; top: 24vh; background: linear-gradient(90deg, transparent, #ff7ad9 55%, #ffb86b); animation-duration: 28s; animation-delay: -8s; }
+@keyframes aurMove { to { transform: translate(8vw, 6vh) rotate(8deg); } }
+.stars { position: absolute; left: 0; top: 0; width: 1px; height: 1px; animation: twk 5s ease-in-out infinite alternate; } @keyframes twk { to { opacity: .45; } }
+.isl { position: absolute; filter: drop-shadow(0 18px 24px rgba(5,8,30,.5)); translate: calc(var(--px, 0) * -30px) calc(var(--py, 0) * -20px); animation: floaty 9s ease-in-out infinite; }
+.isl.i1 { width: min(34vw, 360px); left: -4vw; top: 58vh; opacity: .9; } .isl.i2 { width: min(22vw, 230px); right: 6vw; top: 16vh; opacity: .75; animation-delay: -3s; } .isl.i3 { width: min(14vw, 150px); right: 22vw; top: 70vh; opacity: .6; animation-delay: -6s; }
+@keyframes floaty { 50% { transform: translateY(-16px); } }
+.cld { position: absolute; height: 60px; border-radius: 60px; background: rgba(255,255,255,.07); filter: blur(10px); animation: drift 80s linear infinite; }
+.cld::before, .cld::after { content: ""; position: absolute; background: inherit; border-radius: 50%; } .cld::before { width: 70px; height: 70px; left: 30px; top: -30px; } .cld::after { width: 100px; height: 90px; left: 90px; top: -40px; }
+.cld.c1 { width: 260px; top: 30vh; left: -300px; } .cld.c2 { width: 200px; top: 62vh; left: -300px; animation-duration: 110s; animation-delay: -40s; } .cld.c3 { width: 320px; top: 14vh; left: -300px; animation-duration: 140s; animation-delay: -90s; }
+@keyframes drift { to { transform: translateX(calc(100vw + 700px)); } }
+#skyGlow { position: absolute; left: 0; top: 0; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,140,.16), transparent 65%); }
+@media (max-width: 700px) { .isl.i3 { display: none; } .isl.i1 { top: 66vh; } }
+
+/* ================= Thanh dock điều hướng ================= */
+body.lobby-layout { padding-bottom: 120px; }
+body.lobby-layout .navbar-capsule-container { position: fixed; top: auto; bottom: 14px; left: 0; right: 0; z-index: 2000; pointer-events: none; }
+body.lobby-layout .navbar-capsule { pointer-events: auto; max-width: min(100%, 860px); padding: 8px 10px 8px 16px; border-radius: 28px; }
+body.lobby-layout .nav-links { padding: 4px; gap: 2px; }
+.nav-item, .btn-nav-order { display: flex !important; flex-direction: column; align-items: center; gap: 2px; min-height: 54px !important; padding: 7px 12px !important; border-radius: 18px !important; font-size: 11.5px !important; line-height: 1.15; }
+.nav-item .ic, .btn-nav-order .ic { width: 22px; height: 22px; } .nav-item.active { box-shadow: 0 0 18px rgba(255,255,255,.35) !important; }
+.nl { white-space: nowrap; }
+body.lobby-layout .chatheads-container { bottom: 100px; } body.lobby-layout .chat-container { bottom: 100px; } body.lobby-layout .nt-pill { bottom: auto; top: 12px; left: 12px; }
+@media (max-width: 700px) { body.lobby-layout .nav-brand { display: none; } body.lobby-layout .navbar-capsule { padding: 6px; width: calc(100% - 16px); } .nav-item, .btn-nav-order { padding: 6px 8px !important; font-size: 10px !important; min-height: 50px !important; } body.lobby-layout .chat-container { bottom: 92px; } }
+
+/* ================= Chuyển trang, nút phát sáng, vé dịch vụ ================= */
+.lobby-page { animation: pageIn .5s cubic-bezier(.2, .8, .2, 1); } @keyframes pageIn { from { opacity: 0; transform: translateY(14px); } }
+.btn-gold { box-shadow: 0 0 0 0 rgba(242,181,68,.55) !important; animation: glowPulse 2.8s ease-out infinite; } @keyframes glowPulse { 70% { box-shadow: 0 0 0 14px rgba(242,181,68,0) !important; } 100% { box-shadow: 0 0 0 0 rgba(242,181,68,0) !important; } }
+.hero { position: relative; } .hero::before { content: ""; position: absolute; right: -60px; top: -80px; width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, rgba(255,214,140,.38), transparent 68%); pointer-events: none; }
+.hero h1 { background: linear-gradient(180deg, #fff 30%, #ffe2a8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bento-card { transition: transform .25s, border-color .25s; } .bento-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,.4); }
+.svc-card { position: relative; transition: transform .25s, box-shadow .25s; } .svc-card:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 18px 40px -12px rgba(5,8,30,.5); }
+.svc-card::after { content: ""; position: absolute; right: 18px; top: 18px; width: 56px; height: 56px; opacity: .14; pointer-events: none; background: radial-gradient(circle, var(--c) 0 3px, transparent 4px) 0 0 / 11px 11px; }
+.svc-head { border-bottom-style: dashed; border-bottom-width: 2px; }
+.staff-card:has(.st-badge.ready) .staff-av { box-shadow: 0 0 0 3px rgba(34,197,94,.6), 0 0 22px rgba(34,197,94,.5); }
+.staff-card:has(.st-badge.busy) .staff-av { box-shadow: 0 0 0 3px rgba(245,158,11,.6), 0 0 18px rgba(245,158,11,.4); }
+.st-badge.ready::before { animation: dotPulse 1.8s ease-in-out infinite; } @keyframes dotPulse { 50% { transform: scale(1.7); opacity: .6; } }
+
+/* ================= Máy bay giấy trên hành trình ================= */
+.jr { position: relative; } .plane-w { position: absolute; top: -22px; transform: translateX(-50%); transition: left .8s cubic-bezier(.3, .8, .3, 1); pointer-events: none; }
+.plane { display: block; width: 26px; height: 26px; color: var(--gold); filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); animation: fly 2.6s ease-in-out infinite; } @keyframes fly { 50% { transform: translateY(-6px) rotate(-8deg); } }
+.jb-card .jr { margin-top: 30px; } .b-trip .jr { margin-top: 28px; }

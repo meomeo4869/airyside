@@ -18,14 +18,14 @@
     <div class="navbar-capsule">
       <div class="nav-brand"><span class="nav-logo">☁️</span><strong>Sky Service</strong></div>
       <div class="nav-links">
-        <button type="button" class="nav-item active" data-nav="home" onclick="chuyenTrang('home', this)">Trang chủ</button>
-        <button type="button" class="nav-item" data-nav="pricing" onclick="chuyenTrang('pricing', this)">Bảng giá</button>
-        <button type="button" class="nav-item" data-nav="rules" onclick="chuyenTrang('rules', this)">Lịch và luật</button>
-        <button type="button" class="nav-item" data-nav="feedback" onclick="chuyenTrang('feedback', this)">Đánh giá</button>
-        <button type="button" class="nav-item" data-nav="profile" onclick="chuyenTrang('profile', this); taiHoSo(); veLichSu();">Hồ sơ</button>
-        <button type="button" class="nav-item" data-nav="support" onclick="chuyenTrang('support', this); cskhMo();">Hỗ trợ<span id="cskhBadge" class="nav-dot" hidden></span></button>
+        <button type="button" class="nav-item active" data-nav="home" onclick="chuyenTrang('home', this)"><span class="ni">🏠</span><span class="nl">Trang chủ</span></button>
+        <button type="button" class="nav-item" data-nav="pricing" onclick="chuyenTrang('pricing', this)"><span class="ni">🌳</span><span class="nl">Bảng giá</span></button>
+        <button type="button" class="nav-item" data-nav="rules" onclick="chuyenTrang('rules', this)"><span class="ni">📜</span><span class="nl">Lịch và luật</span></button>
+        <button type="button" class="nav-item" data-nav="feedback" onclick="chuyenTrang('feedback', this)"><span class="ni">⭐</span><span class="nl">Đánh giá</span></button>
+        <button type="button" class="nav-item" data-nav="profile" onclick="chuyenTrang('profile', this); taiHoSo(); veLichSu();"><span class="ni">👤</span><span class="nl">Hồ sơ</span></button>
+        <button type="button" class="nav-item" data-nav="support" onclick="chuyenTrang('support', this); cskhMo();"><span class="ni">💬</span><span class="nl">Hỗ trợ</span><span id="cskhBadge" class="nav-dot" hidden></span></button>
       </div>
-      <button type="button" class="btn-nav-order" onclick="chuyenTrang('orders', null)">📦 Đơn của bạn</button>
+      <button type="button" class="btn-nav-order" onclick="chuyenTrang('orders', null)"><span class="ni">📦</span><span class="nl">Đơn của bạn</span></button>
     </div>
   </nav>
 
@@ -604,7 +604,7 @@
         var c = i < g.s ? "done" : (i === g.s ? (g.s === 3 ? "done" : "now") : "todo");
         h += '<li class="' + c + '"' + (c === "now" ? ' aria-current="step"' : "") + '><span class="jr-dot">' + ic[i] + '</span>' + ten[i] + '<small>' + cap[i] + '</small></li>';
       }
-      return h + '</ol><p class="jr-note">' + escH(g.note) + '</p>';
+      return h + '<span class="plane-w" style="left:' + (12.5 + 25 * g.s) + '%"><svg class="plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11 22 2 14 22 11 14Z" fill="currentColor"/><path d="M11 14 22 2" stroke="#fff" stroke-width="1" opacity=".7"/></svg></span></ol><p class="jr-note">' + escH(g.note) + '</p>';
     }
     var _jb = {};
     function escH(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
