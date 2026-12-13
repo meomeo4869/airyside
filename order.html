@@ -10,7 +10,7 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
   <script src="auth.js"></script>
 </head>
-<body>
+<body class="lobby-layout order-page">
   <div class="shell">
     <header class="page-head">
       <h1>Đặt dịch vụ</h1>
@@ -194,7 +194,7 @@
       eid("hdStaff").textContent = tenStaffChon() || "Bất kỳ staff";
       eid("hdPT").textContent = pt === "Tim_Sky" ? "Tim Sky" : "Tiền mặt (chuyển khoản)";
       eid("hdGoc").textContent = g ? g.txtGoc : "-"; eid("hdGiam").textContent = g ? g.txtGiam : "-";
-      eid("hdVoucher").textContent = g && g.v ? g.v.ten : "Không dùng mã"; eid("hdTong").textContent = g ? g.txtTong : "-";
+      eid("hdVoucher").textContent = g && g.v ? g.v.ten : "Không dùng mã"; eid("hdTong").textContent = g ? g.txtTong : "-"; eid("hoaDonAo").classList.toggle("co-ma", !!(g && g.v));
       var box = eid("hdThanhToan"), p = document.createElement("p"); box.innerHTML = "";
       if (!g) p.textContent = "Chọn dịch vụ để xem thông tin thanh toán.";
       else if (g.goc > 0 && g.tong === 0) p.textContent = "Mã giảm giá đã trừ hết, bạn không cần thanh toán thêm.";
@@ -398,7 +398,12 @@
     }
     function luuDonThat() {
       if (!donHangTamThoi) return;
-      skyKhach.sanSang(luuDonThat2);
+      if (typeof skyKhach === "undefined") { alert("Trình duyệt đang dùng auth.js bản cũ. Hãy chép đè auth.js mới rồi bấm Ctrl+F5."); return; }
+      var xong = false;
+      skyKhach.sanSang(function() { xong = true; luuDonThat2(); });
+      setTimeout(function() {
+        if (!xong) alert("Chưa đăng nhập ẩn danh được" + (skyKhach.loi ? " (" + skyKhach.loi + ")" : "") + ". Hãy vào Firebase Console → Authentication → Sign-in method và bật Anonymous, rồi tải lại trang.");
+      }, 5000);
     }
     function luuDonThat2() {
       if (!donHangTamThoi) return;

@@ -14,6 +14,15 @@
     '<svg class="isl i1" viewBox="0 0 220 150"><use href="#isl"/></svg><svg class="isl i2" viewBox="0 0 220 150"><use href="#isl"/></svg><svg class="isl i3" viewBox="0 0 220 150"><use href="#isl"/></svg>' +
     '<div id="skyGlow"></div>';
   document.body.insertBefore(s, document.body.firstChild);
+  var cont = document.querySelector('.navbar-capsule-container');
+  if (cont) {
+    var tg = document.createElement('button'); tg.id = 'navToggle'; tg.type = 'button'; tg.setAttribute('aria-expanded', 'false'); tg.setAttribute('aria-label', 'Mở menu');
+    tg.innerHTML = '<span>✨</span><b>Menu</b>'; cont.appendChild(tg);
+    tg.onclick = function (e) { e.stopPropagation(); tg.setAttribute('aria-expanded', cont.classList.toggle('open')); };
+    cont.addEventListener('click', function (e) { if (e.target.closest('.nav-item, .btn-nav-order')) cont.classList.remove('open'); });
+    document.addEventListener('click', function (e) { if (!cont.contains(e.target)) cont.classList.remove('open'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cont.classList.remove('open'); });
+  }
   var glow = document.getElementById('skyGlow');
   if ((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !(window.matchMedia && matchMedia('(pointer: fine)').matches)) { glow.style.display = 'none'; return; }
   var tx = 0, ty = 0, raf = 0;

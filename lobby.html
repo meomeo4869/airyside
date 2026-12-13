@@ -32,37 +32,37 @@
   <main class="lobby-container">
     <section id="tab-home" class="lobby-page active-page">
       <div id="cskhBanner" class="cskh-banner" hidden><span id="cskhBannerTxt"></span><button type="button" onclick="chuyenTrang('support', document.querySelector('[data-nav=support]')); cskhMo();">Xem</button></div>
-      <div class="hero">
-        <svg class="hero-stars" viewBox="0 0 600 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><circle class="tw" cx="165" cy="44" r="1.2" fill="#fff" opacity="0.47"/><circle class="tw" cx="534" cy="30" r="1.2" fill="#fff" opacity="0.48"/><circle class="tw" cx="519" cy="60" r="0.8" fill="#fff" opacity="0.67"/><circle class="tw" cx="295" cy="67" r="0.9" fill="#fff" opacity="0.66"/><circle class="tw" cx="63" cy="63" r="1.5" fill="#fff" opacity="0.74"/><circle class="tw" cx="291" cy="153" r="1.4" fill="#fff" opacity="0.47"/><circle class="tw" cx="373" cy="17" r="1.4" fill="#fff" opacity="0.52"/><circle class="tw" cx="474" cy="42" r="1.4" fill="#fff" opacity="0.74"/><circle class="tw" cx="92" cy="32" r="1.4" fill="#fff" opacity="0.77"/><circle class="tw" cx="450" cy="30" r="1.4" fill="#fff" opacity="0.48"/><circle class="tw" cx="290" cy="164" r="1.0" fill="#fff" opacity="0.79"/><circle class="tw" cx="478" cy="204" r="1.1" fill="#fff" opacity="0.74"/><circle class="tw" cx="232" cy="98" r="1.1" fill="#fff" opacity="0.85"/><circle class="tw" cx="384" cy="26" r="1.4" fill="#fff" opacity="0.71"/><circle class="tw" cx="435" cy="192" r="1.3" fill="#fff" opacity="0.75"/><circle class="tw" cx="297" cy="36" r="1.4" fill="#fff" opacity="0.53"/><circle class="tw" cx="175" cy="44" r="1.8" fill="#fff" opacity="0.66"/><circle class="tw" cx="299" cy="201" r="1.4" fill="#fff" opacity="0.84"/><circle class="tw" cx="420" cy="93" r="1.6" fill="#fff" opacity="0.75"/><circle class="tw" cx="556" cy="210" r="1.3" fill="#fff" opacity="0.87"/><circle class="tw" cx="138" cy="127" r="1.6" fill="#fff" opacity="0.48"/><circle class="tw" cx="418" cy="171" r="1.4" fill="#fff" opacity="0.79"/><circle class="tw" cx="488" cy="78" r="1.6" fill="#fff" opacity="0.89"/><circle class="tw" cx="437" cy="11" r="1.8" fill="#fff" opacity="0.63"/><circle class="tw" cx="59" cy="132" r="0.9" fill="#fff" opacity="0.83"/><circle class="tw" cx="326" cy="195" r="1.1" fill="#fff" opacity="0.65"/><circle class="tw" cx="514" cy="26" r="1.0" fill="#fff" opacity="0.65"/><circle class="tw" cx="402" cy="41" r="1.7" fill="#fff" opacity="0.88"/><circle class="tw" cx="142" cy="186" r="1.3" fill="#fff" opacity="0.63"/><circle class="tw" cx="454" cy="65" r="1.0" fill="#fff" opacity="0.54"/><circle class="tw" cx="378" cy="174" r="1.1" fill="#fff" opacity="0.69"/><circle class="tw" cx="561" cy="52" r="1.1" fill="#fff" opacity="0.45"/><circle class="tw" cx="214" cy="142" r="1.2" fill="#fff" opacity="0.73"/><circle class="tw" cx="324" cy="182" r="1.7" fill="#fff" opacity="0.93"/><path class="tw" d="M520 31Q520 40 529 40Q520 40 520 49Q520 40 511 40Q520 40 520 31Z" fill="#f2b544"/><path class="tw" d="M430 144Q430 150 436 150Q430 150 430 156Q430 150 424 150Q430 150 430 144Z" fill="#f2b544"/><path class="tw" d="M572 113Q572 120 579 120Q572 120 572 127Q572 120 565 120Q572 120 572 113Z" fill="#f2b544"/></svg>
-        <h1>Cùng bạn trên mọi hành trình</h1>
-        <p>Chọn dịch vụ, tìm người đồng hành và bắt đầu chuyến đi của bạn. Giá rõ ràng, đặt đơn trong một phút, theo dõi ngay trong sảnh.</p>
-        <div class="cta">
-          <button type="button" class="btn-gold" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">Đặt dịch vụ</button>
-          <button type="button" class="btn-secondary" onclick="chuyenTrang('orders', null)">Đơn hàng của bạn</button>
+      <div class="orbit-stage">
+        <div class="orbit-copy">
+          <p class="eyebrow">Sky Service</p>
+          <h1>Cùng bạn trên mọi hành trình</h1>
+          <p class="lead">Chọn dịch vụ, tìm người đồng hành và bắt đầu chuyến đi của bạn. Giá rõ ràng, đặt đơn trong một phút, theo dõi ngay trong sảnh.</p>
+          <div class="cta">
+            <button type="button" class="btn-gold" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))">Đặt dịch vụ</button>
+            <button type="button" class="btn-secondary" onclick="chuyenTrang('orders', null)">Đơn hàng của bạn</button>
+          </div>
+          <details class="intro"><summary>Giới thiệu Sky Service</summary>
+            <p id="gioiThieuPageTxt" style="line-height:1.7;white-space:pre-line">Chào mừng bạn đến với Sky Service, dịch vụ đồng hành ấm áp tại vương quốc Sky.</p>
+            <div id="pageGalleryBox" class="gal-grid"></div>
+          </details>
+        </div>
+        <div class="orbit-col">
+          <div class="orbit">
+            <div class="orbit-ring r1"></div><div class="orbit-ring r2"></div>
+            <div class="orbit-core"><div class="clock-wrap"><canvas id="iosTimerCanvas" width="180" height="180"></canvas><div class="clock-center"><span id="iosDigitalClock">--:--</span><span id="iosStatusTag">RESTING</span></div></div></div>
+            <button type="button" class="orb o1" data-sheet="sheetTeam"><span class="ni">🌸</span><b id="orbTeam">...</b><small>Đội ngũ</small></button>
+            <button type="button" class="orb o2" data-sheet="sheetTrip"><span class="ni">✨</span><b id="orbTrip">...</b><small>Hành trình</small></button>
+            <button type="button" class="orb o3" onclick="chuyenTrang('pricing', document.querySelector('[data-nav=pricing]'))"><span class="ni">🌳</span><b id="orbGia">...</b><small>Bảng giá</small></button>
+            <button type="button" class="orb o4" onclick="chuyenTrang('support', document.querySelector('[data-nav=support]')); cskhMo();"><span class="ni">💬</span><b>Hỗ trợ</b><small>Chat với admin</small></button>
+          </div>
+          <div class="orbit-cap">
+            <div id="clockStatusPill" style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:9999px;font-size:12px;font-weight:700;background:#f1f5f9;color:#64748b;"><span>●</span> <span id="clockStatusTxt">Resting...</span></div>
+            <p id="clockShiftDesc">Đang đồng bộ ca trực từ Admin...</p>
+          </div>
         </div>
       </div>
-
-      <div class="bento">
-        <article class="bento-card b-clock">
-          <div class="bc-head"><h3>Lịch hoạt động</h3></div>
-          <p id="clockShiftDesc" style="margin:0 0 10px;font-size:13px;color:var(--muted)">Đang đồng bộ ca trực từ Admin...</p>
-          <div id="clockStatusPill" style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:9999px;font-size:12px;font-weight:700;background:#f1f5f9;color:#64748b;"><span>●</span> <span id="clockStatusTxt">Resting...</span></div>
-          <div class="clock-wrap"><canvas id="iosTimerCanvas" width="180" height="180"></canvas><div class="clock-center"><span id="iosDigitalClock">--:--</span><span id="iosStatusTag">RESTING</span></div></div>
-        </article>
-        <article class="bento-card b-team">
-          <div class="bc-head"><h3>Đội ngũ đồng hành</h3></div>
-          <div id="danhSachTheTreoStaff" class="team-grid"><p class="empty-note">Đang tải danh sách staff...</p></div>
-        </article>
-        <article class="bento-card b-trip">
-          <div class="bc-head"><h3>Hành trình của bạn</h3><a onclick="chuyenTrang('orders', null)">Xem tất cả ›</a></div>
-          <div id="homeJourney"><p class="empty-note">Đang tải...</p></div>
-        </article>
-      </div>
-      <article class="bento-card" style="margin-bottom:16px">
-        <div class="bc-head"><h3>Giới thiệu Sky Service</h3></div>
-        <p id="gioiThieuPageTxt" style="margin:0;line-height:1.7;color:var(--muted);white-space:pre-line">Chào mừng bạn đến với Sky Service, dịch vụ đồng hành ấm áp tại vương quốc Sky.</p>
-        <div id="pageGalleryBox" class="gal-grid" style="margin-top:12px"></div>
-      </article>
+      <div class="sheet" id="sheetTeam" hidden><div class="sheet-card"><button type="button" class="sheet-x" aria-label="Đóng">✕</button><h2 style="margin-top:0">Đội ngũ đồng hành</h2><div id="danhSachTheTreoStaff" class="team-grid"><p class="empty-note">Đang tải danh sách staff...</p></div></div></div>
+      <div class="sheet" id="sheetTrip" hidden><div class="sheet-card"><button type="button" class="sheet-x" aria-label="Đóng">✕</button><h2 style="margin-top:0">Hành trình của bạn</h2><div id="homeJourney"><p class="empty-note">Đang tải...</p></div></div></div>
     </section>
 
     <section id="tab-pricing" class="lobby-page" style="display: none;">
@@ -1229,6 +1229,27 @@
       });
     });
   </script>
+  <script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  document.querySelectorAll('[data-sheet]').forEach(function (b) { b.addEventListener('click', function () { $(b.getAttribute('data-sheet')).hidden = false; }); });
+  document.querySelectorAll('.sheet').forEach(function (sh) { sh.addEventListener('click', function (e) { if (e.target === sh || e.target.closest('.sheet-x')) sh.hidden = true; }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') document.querySelectorAll('.sheet').forEach(function (s) { s.hidden = true; }); });
+  new MutationObserver(function () {
+    var t = document.querySelectorAll('#danhSachTheTreoStaff .staff-card').length, n = document.querySelectorAll('#danhSachTheTreoStaff .st-badge.ready').length;
+    $('orbTeam').textContent = t ? n + '/' + t + ' sẵn sàng' : 'Chưa có staff';
+  }).observe($('danhSachTheTreoStaff'), { childList: true, subtree: true });
+  new MutationObserver(function () {
+    var li = document.querySelector('#homeJourney .jr li.now'), nm = li && li.childNodes[1] ? li.childNodes[1].nodeValue : '';
+    $('orbTrip').textContent = li ? nm : (document.querySelector('#homeJourney .jr') ? 'Hoàn tất' : 'Chưa có đơn');
+  }).observe($('homeJourney'), { childList: true, subtree: true });
+  db.ref('cayBangGia').on('value', function (s) {
+    var v = s.val() || {}, m = 0;
+    Object.keys(v).forEach(function (k) { var raw = String(v[k].gia || ''), n = parseInt(raw.replace(/[^0-9]/g, '')) || 0; if (/k/i.test(raw) && !/đ/i.test(raw)) n *= 1000; if (n && (!m || n < m)) m = n; });
+    $('orbGia').textContent = m ? 'Từ ' + m.toLocaleString('vi-VN') + 'đ' : 'Xem giá';
+  });
+})();
+</script>
   <script src="icons.js"></script>
 </body>
 </html>
